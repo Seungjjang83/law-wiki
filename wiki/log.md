@@ -1602,3 +1602,8 @@
 - 새 공보 따라잡기: 대상 없음(제744호까지 수집, 제745호는 2027-01-01 발행 예정). www.scourt.go.kr는 연결이 중간에 끊겨(ws_closed_mid_exchange) 요약본 목록을 갱신하지 못함
 - 과거 소급 대상 제471호: 요약본 첨부가 file.scourt.go.kr(AttachDownload)로만 제공되는데 이 호스트가 여전히 차단(프록시 connect_rejected 403)되어 목록을 확정하지 못함. www.law.go.kr(Open API)는 응답 200. 우회 경로로 받지 않고 멈춤. 처리 건수 0건.
 - 다음 실행은 file.scourt.go.kr 허용 여부를 확인한 뒤 제471호부터 소급.
+
+## 2026-12-30 · 실행 중단 · 제471호 요약본 첨부 차단, 같은 날 두 번째 실행 (자동 수집)
+- 새 공보 따라잡기: 대상 없음(제744호까지 수집, 제745호는 2027-01-01 발행 예정)
+- 과거 소급 대상 제471호: 요약본 첨부가 file.scourt.go.kr(AttachDownload)로만 제공되는데 이 호스트가 여전히 차단(프록시 connect_rejected 403)되어 목록을 확정하지 못함. www.scourt.go.kr·www.law.go.kr(Open API)는 응답 200. 우회 경로로 받지 않고 멈춤. 처리 건수 0건.
+- 다음 실행은 file.scourt.go.kr 허용 여부를 확인한 뒤 제471호부터 소급.
