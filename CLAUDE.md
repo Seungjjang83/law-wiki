@@ -29,7 +29,7 @@
 ├── CLAUDE.md                 ← 이 문서
 ├── templates/                ← 페이지 템플릿 (수정 시 이 문서와 함께 갱신)
 ├── docs/AUTOMATION.md        ← 예약 작업 실행 지침
-├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · build_quiz.py(퀴즈 생성)
+├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · build_quiz.py(퀴즈 생성)
 ├── quiz/                     ← '민사판례 O/X' 퀴즈. index.html은 화면 원본, 민사판례_OX퀴즈.html은 생성물(손으로 고치지 않는다). 판례문제_만들기.html은 위키를 실시간으로 읽어 문제를 만드는 별도 프로그램(index.md와 페이지 형식에 의존하므로 형식을 바꾸면 함께 고친다)
 ├── drafts/{사건번호}.json   ← 공보 미수록 판례의 AI 초안. build_pages.py가 페이지에 넣는다.
 ├── raw/
@@ -137,7 +137,7 @@ ISO 형식 `YYYY-MM-DD`.
 
 ### 6.1a 수집 — 공보 미수록 판례
 1. 원자료 파일을 `raw/git/`에 그대로 복사한다. 같은 사건이 두 번 등록되어 있으면 일련번호가 큰 것만 둔다.
-2. `python scripts/draft_llm.py`로 `drafts/`에 초안을 만든다(공개 판례만 외부 API로 보낸다). 숫자·조문·사건번호·근거 인용구·결론을 원문과 자동 대조하며, 사실관계의 오독은 걸러내지 못한다.
+2. `python scripts/draft_llm.py`로 `drafts/`에 초안을 만든다(공개 판례만 외부 API로 보낸다). 숫자·조문·사건번호·근거 인용구·결론을 원문과 자동 대조하며, 사실관계의 오독은 걸러내지 못한다. ChatGPT 요금제의 GPT를 쓰려면 PC에서 `python scripts/draft_codex.py --year {연도}`를 실행한다(API 키 불필요).
 3. `python scripts/build_pages.py && python scripts/lint.py`. 초안이 없으면 원문 섹션만 있는 페이지가 된다.
 4. 초안을 고칠 때는 페이지가 아니라 `drafts/{사건번호}.json`을 고치고 다시 생성한다.
 
