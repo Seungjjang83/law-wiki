@@ -4,7 +4,7 @@
 `CLAUDE.md`의 규칙(원문 불변, 근거 각주, 판례 변경 추적, 개인정보)이 이 문서보다 우선한다.
 
 ## 0. 준비
-- 저장소: `Seungjjang83/llm-wiki` (`main`). 작업 디렉터리에 clone 한다.
+- 저장소: `Seungjjang83/law-wiki` (`main`, 옛 이름 `llm-wiki`). 작업 디렉터리에 clone 한다.
 - 환경변수 `LAW_OC`: 예약 작업 프롬프트에 적힌 값. 저장소에 커밋하지 않는다.
 - `pip install --break-system-packages pyhwp` (HWP 요약본 텍스트 추출용 `hwp5txt`). PDF는 `pdftotext`.
 - 네트워크: `law.go.kr`, `www.law.go.kr`, `scourt.go.kr`, `www.scourt.go.kr`, `file.scourt.go.kr` 허용이 필요하다.
