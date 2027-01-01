@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>판례 문제 만들기</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--dim:#5b5b5b;--line:#d9d9d9;--soft:#f3f3f1;--o:#1450f0;--x:#e3261b;--ot:#1450f0;--xt:#c91d13}
+@media(prefers-color-scheme:dark){:root{--bg:#111214;--ink:#f2f2f0;--dim:#a9a9a6;--line:#3a3c40;--soft:#1d1f22;--ot:#8fb0ff;--xt:#ff9a91}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ot);outline-offset:2px}
+.w{max-width:940px;margin:auto;padding-inline:max(16px,4vw)}h1{font-size:28px;line-height:1.15;margin:0;padding-top:20px}.lead{margin:4px 0 16px;color:var(--dim)}
+#set{background:var(--soft);padding-block:16px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:3px;font-size:14px;color:var(--dim)}select,input[type=text]{width:100%;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 10px}
+.b{min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 16px}.b.m{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}.b:disabled{opacity:.45;cursor:default}
+#src{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}#src label{display:flex;align-items:center;gap:7px;font-size:16px;color:var(--ink);min-height:44px}#src input{width:18px;height:18px}
+#msg{padding-block:14px;min-height:56px}#msg.e{color:var(--xt)}#pg{height:6px;background:var(--line)}#pg i{display:block;height:100%;width:0;background:var(--o)}
+#tool{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}#tool .w{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}#sc{margin-inline-end:auto;font-weight:700}
+article{border-bottom:1px solid var(--line);padding:22px 0 24px}article h2{font-size:15px;color:var(--dim);font-weight:400;margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.q{font-size:20px;font-weight:700;line-height:1.55;margin:0 0 14px}.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}
+.ox button{height:60px;border:0;border-radius:8px;color:#fff;font-size:30px;font-weight:900;line-height:1}.ox .o{background:var(--o)}.ox .x{background:var(--x)}.ox button:disabled:not(.r){opacity:.2}
+.two{display:grid;gap:10px}.two button{text-align:start;padding:13px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);line-height:1.6}.two .r{border-color:var(--o)}.two .n{border-color:var(--x);color:var(--dim)}
+.a{margin-top:14px}.a p{margin:0 0 8px;max-width:44em}.ok{color:var(--ot)}.no{color:var(--xt)}.s{font-size:15px;color:var(--dim)}.pre{white-space:pre-line}a{color:var(--ot)}
+textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px 12px;line-height:1.6;resize:vertical}.ed{display:grid;gap:10px}.ed .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed select{width:auto}
+footer{background:var(--soft);font-size:15px;margin-top:30px;padding-block:20px 34px}footer p{margin:0 0 8px}#paper{display:none}
+@media(max-width:600px){#tool{position:static}#tool .b{flex:1 1 40%;padding:0 8px}#sc{flex-basis:100%}}@page{margin:18mm 16mm}
+@media print{body>*:not(#paper){display:none!important}body{background:#fff;color:#000;font-size:11pt;line-height:1.6}#paper{display:block}#paper h1{font-size:18pt;padding:0;margin-bottom:12pt}#paper li{margin-bottom:11pt;break-inside:avoid}#paper .key{break-before:page}#paper .s{color:#333;font-size:9.5pt}}
+</style></head><body>
+<header class="w"><h1>판례 문제 만들기</h1><p class="lead">민사판례 위키를 바로 읽어 새 문제를 만듭니다.</p></header>
+<form id="set"><div class="w">
+<div id="src"><label><input type="radio" name="s" value="web" id="sw" checked>GitHub 위키 (항상 최신)</label><label><input type="radio" name="s" value="dir" id="sd">내 PC의 위키 폴더</label><button type="button" class="b" id="pick" hidden>폴더 고르기</button><span class="s" id="dn" hidden>아직 고르지 않음</span><input type="file" id="dir" webkitdirectory multiple hidden></div>
+<div class="g"><label>문제 종류<select id="t"><option value="ox">O/X</option><option value="chg">판례 변경</option><option value="card">법리 서술형</option></select></label>
+<label>분야<select id="f"><option value="">전체</option></select></label>
+<label>문제 수<select id="n"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
+<label>검색어<input type="text" id="k" placeholder="예: 소멸시효" autocomplete="off"></label>
+<button class="b m" id="go">문제 만들기</button></div></div></form>
+<div id="pg"><i></i></div><div class="w" id="msg" role="status">조건을 고르고 ‘문제 만들기’를 누르세요.</div>
+<div id="tool" hidden><div class="w"><span id="sc"></span><button class="b" id="mode">편집하기</button><button class="b" id="more">문제 더 만들기</button><button class="b" id="prt">인쇄</button><button class="b" id="sav">파일로 저장</button></div></div>
+<main class="w" id="list"></main>
+<footer><div class="w"><p>O/X의 정답은 대법원 판시사항의 (적극)·(소극) 표시입니다. 변경된 판례와, 변경된 판례를 참조한 판결은 문제로 내지 않습니다.</p><p>판례 변경과 법리 서술형은 위키의 AI 정리로 만듭니다. 시험이나 강의에 쓰기 전에 판결문을 확인하세요. 선고 후 법령이 개정된 경우 지금과 다를 수 있습니다.</p><p>PC 폴더를 고르면 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.</p></div></footer>
+<section id="paper"></section>
+<script>
+{
+const RAW='https://raw.githubusercontent.com/Seungjjang83/law-wiki/main/wiki/';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=['민법총칙','물권','채권총론','채권각론','불법행위','친족상속','민사소송','민사집행','상사','특별법'],UN='공보 미수록';
+$('f').insertAdjacentHTML('beforeend',[...F,UN].map(f=>`<option>${f}</option>`).join(''));
+let files=null,cache=new Map(),idx=null,Q=[],edit=false,busy=false,stop=null;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=(t,e)=>{$('msg').textContent=t;$('msg').className='w'+(e?' e':'')};
+class Halt extends Error{}
+/* ---- 위키 읽기 ---- */
+async function read(p){const key=(files?'d:':'w:')+p;if(cache.has(key))return cache.get(key);let t;
+ if(files){const f=files.get(p.normalize('NFC'));t=f?await f.text():null}
+ else{let r;for(let i=0;;i++){try{r=await fetch(RAW+p.split('/').map(encodeURIComponent).join('/'))}catch(e){throw new Halt('GitHub에 연결하지 못했습니다. 인터넷 연결을 확인하거나 ‘내 PC의 위키 폴더’를 고르세요.')}
+   if(r.status===429||r.status>=500){if(i>=3)throw new Halt('GitHub가 잠시 요청을 막았습니다. 몇 분 뒤 다시 하거나 ‘내 PC의 위키 폴더’를 고르세요.');await new Promise(s=>setTimeout(s,1500*2**i));continue}break}
+  t=r.ok?await r.text():null}
+ if(t!=null){t=t.replace(/\r\n/g,'\n');cache.set(key,t)}return t}
+const sec=(t,h)=>{const i=t.indexOf('\n## '+h+'\n');if(i<0)return '';const s=t.slice(i+h.length+5),j=s.search(/\n(?:## |---\n|\*\*링크:)/);return (j<0?s:s.slice(0,j)).trim()};
+const fm=(t,k)=>(t.match(new RegExp('^'+k+':[ ]*(.*)$','m'))||[0,''])[1].replace(/\s+#.*$/,'').trim();
+async function index(){if(idx&&idx.d===files)return idx;const t=await read('index.md');if(!t)throw new Halt(files?'고른 폴더에서 wiki/index.md를 찾지 못했습니다. 위키 저장소 폴더(law-wiki 또는 llm-wiki)를 고르세요.':'위키 목차를 읽지 못했습니다.');
+ const L=[],C={},U=[];let f='',h='';
+ for(const l of t.split('\n')){let m;if(m=l.match(/^## (.*)/)){h=m[1];f=''}else if(m=l.match(/^### (.*)/))f=m[1];
+  else if(h==='법리 목록'&&(m=l.match(/^- \[\[(.+?)\]\] — (.*?)(?: \(판례 \d+건\))?$/)))L.push({n:m[1],q:m[2],f});
+  else if(h==='판례 변경 목록'&&(m=l.match(/^\| \[\[(.+?)\]\] \| \[\[(.+?)\]\] \| \[\[(.+?)\]\]/)))C[m[2]]={by:m[1],l:m[3]};
+  else if(f==='공보 미수록'&&(m=l.match(/^- \[\[(미수록_.+?)\]\]/)))U.push(m[1])}
+ if(!L.length)throw new Halt('위키 목차의 형식이 달라 법리 목록을 읽지 못했습니다.');
+ return idx={d:files,L,C,U}}
+async function unrep(X){if(X.un)return X.un;const o=[];for(const u of X.U){const t=await read(`공보/${u}.md`);for(const m of (t||'').matchAll(/^\| \d{4}-\d\d-\d\d \| \[\[(.+?)\]\] \| (.*)$/gm))o.push({c:m[1],x:m[2]})}return X.un=o}
+/* ---- 문제 뽑기 ---- */
+const HEAD=/^(이때|이 때|이 경우|이러한|이와|위 |그 |여기|나아가|또한|및 |특히|이를|이는|만약|반대로|따라서|그중|이에|그러한|그와|마찬가지)/,
+ CTX=/(^| )위 (경우|규정|조항|법리|법|기간|약정|계약|채권|청구|의무|권리|소송|판결|등기|사유|각|토지|부동산|조합|회사)/,
+ DUP=/(기준|방법|의미|취지|범위|시기|성격|성질|요건|내용|주체|기산점|정도|대상|상대방|귀속자|사유|효과|책임|소재)(?:\([^)]*\))?,? 및 /;
+function caseQ(t,c,X,only){if(!t||fm(t,'stub')!=='false'||fm(t,'status').startsWith('변경됨')||X.C[c])return [];
+ const ref=sec(t,'참조판례'),refl=t.slice(t.indexOf('\n## 참조판례\n')).match(/\*\*링크:\*\*(.*)/);if(refl&&[...refl[1].matchAll(/\[\[(.+?)\]\]/g)].some(m=>X.C[m[1]]&&X.C[m[1]].by!==c))return [];
+ const it={};let k='';for(const l of sec(t,'판시사항').split('\n')){const m=l.match(/^(\[\d+\])\s*(.*)$/);if(m)k=m[1];const b=(m?m[2]:l).trim();if(b)it[k]=((it[k]||'')+' '+b).trim()}
+ const yo={};let y='';for(const l of sec(t,'판결요지').split('\n')){const m=l.match(/^(\[\d+\])\s*(.*)$/);if(m)y=m[1];yo[y]=((yo[y]||'')+'\n'+(m?m[2]:l)).trim()}
+ const iss={};for(const m of t.matchAll(/^### 쟁점 *(\[\d*\]|)\n([\s\S]*?)(?=\n### |\n## )/gm))iss[m[1]]={a:(m[2].match(/\*\*판단\*\*: (.*)/)||[])[1],l:(m[2].match(/\*\*법리 페이지\*\*: \[\[(.+?)\]\]/)||[])[1]};
+ const un=fm(t,'공보').startsWith('미수록')||!!fm(t,'작성상태'),out=[];
+ for(const k in it){const I=iss[k]||(Object.keys(iss).length===1?Object.values(iss)[0]:{});if(only&&I.l!==only)continue;
+  it[k].split(' / ').forEach((s,i)=>{s=s.trim();const m=s.match(/^(.*지) ?여부\((원칙적 )?(적극|소극)\)\.?$/);if(!m)return;const b=m[1];
+   if(/\((?:[^()]* )?(적극|소극)\)|한 사례|\(=/.test(b)||HEAD.test(s)||CTX.test(s)||DUP.test(b)||(i&&/이때|이 경우|이러한|위와 같은|(^| )그러한/.test(s))||b.length<25||b.length>330)return;
+   let e=un?'':(yo[k]||yo['']||'');if(e==='(없음)')e='';
+   out.push({id:c+k+i,t:'ox',q:b.slice(0,-1)+'가?',a:m[3]==='적극'?1:0,p:!!m[2],e,ai:e?'':(I.a||''),l:I.l||'',c,...meta(t)})})}
+ return out}
+const meta=t=>({d:fm(t,'선고일자'),s:fm(t,'판례정보일련번호'),nm:fm(t,'사건명'),en:fm(t,'재판부')==='전원합의체',un:fm(t,'공보').startsWith('미수록')});
+const plain=s=>s.replace(/\[\^.+?\]/g,'').replace(/\[\[(?:[^\]|]*\|)?(.+?)\]\]/g,'$1').trim();
+async function fromDoc(L,X,ty){const t=await read(`법리/${L.f}/${L.n}.md`);if(!t)return [];
+ if(ty==='ox'){const cs=shuf([...((t.split('\n핵심판례:\n')[1]||'').split(/\n(?! )/)[0]).matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]));
+  for(const c of cs.slice(0,3)){const o=caseQ(await read(`판례/${c}.md`),c,X,L.n);if(o.length)return o.map(q=>({...q,f:L.f}))}return []}
+ if(ty==='card'){const b=[...sec(t,'현재 법리').matchAll(/^\d+\. (.*?)\[\^(.+?)\]\s*$/gm)].map(m=>[plain(m[1]),m[2]]);return b.length?[{id:'L'+L.n,t:'card',q:sec(t,'한 줄 정의'),b,l:L.n,f:L.f}]:[]}
+ const o=[];for(const r of sec(t,'판례 변경 이력').split('\n')){const c=r.split(' | ').map(x=>x.replace(/^\| |\s*\|$/g,''));if(c.length!==5||!c[0].startsWith('[['))continue;const n=plain(c[0]);if(X.C[n])continue;const p=await read(`판례/${n}.md`);if(!p)continue;
+  o.push({id:'V'+L.n+c[3],t:'chg',q:sec(t,'한 줄 정의'),sc:plain(c[2]),old:plain(c[3]),nw:plain(c[4]),olds:plain(c[1]),c:n,l:L.n,f:L.f,...meta(p),ord:Math.random()<.5?[1,0]:[0,1]})}return o}
+async function make(add){if(busy)return;busy=true;$('go').disabled=$('more').disabled=true;if(!add){Q=[];draw()}
+ const ty=$('t').value,f=$('f').value,n=+$('n').value,k=$('k').value.trim(),want=Q.length+n,used=new Set(Q.map(q=>q.id)),usedL=new Set(Q.map(q=>q.l).filter(Boolean));
+ const bar=()=>$('pg').firstChild.style.width=Math.min(100,(Q.length-(want-n))/n*100)+'%';bar();
+ try{say(files?'위키 폴더를 읽는 중…':'GitHub 위키에 접속하는 중…');const X=await index();let P=[];
+  if(f!==UN){P=X.L.filter(l=>(!f||l.f===f)&&(!k||(l.n+' '+l.q).includes(k))&&!usedL.has(l.n));if(ty==='chg'){const s=new Set(Object.values(X.C).map(c=>c.l));P=P.filter(l=>s.has(l.n))}}
+  if(ty==='ox'&&(!f||f===UN)){const u=(await unrep(X)).filter(u=>!k||u.x.includes(k));P=P.concat(f===UN?u:shuf(u).slice(0,Math.ceil(P.length*.18)+(k?u.length:0)))}
+  else if(f===UN){throw new Halt('공보 미수록 판례는 법리 페이지가 없어 O/X 문제만 만들 수 있습니다.')}
+  const all=P.length;shuf(P);say(`후보 ${all.toLocaleString()}개에서 고르는 중…`);let seen=0;
+  const work=async()=>{while(P.length&&Q.length<want){const L=P.pop();const o=L.c?caseQ(await read(`판례/${L.c}.md`),L.c,X).map(q=>({...q,f:UN})):await fromDoc(L,X,ty);seen++;
+    const q=shuf(o.filter(q=>!used.has(q.id)))[0];if(q&&Q.length<want){used.add(q.id);Q.push(q);bar();say(`${Q.length-(want-n)} / ${n}문제를 만들었습니다. 위키 페이지를 읽는 중…`)}}};
+  const r=await Promise.allSettled(Array.from({length:files?8:6},work)),bad=r.find(x=>x.status==='rejected');
+  const got=Q.length-(want-n);if(bad&&!got)throw bad.reason;
+  say(got?`${files?'PC 위키 폴더':'GitHub 최신 위키'}에서 ${got}문제를 만들었습니다.`+(got<n?(bad?' '+bad.reason.message:' 조건에 맞는 문제가 더 없습니다.'):''):'조건에 맞는 문제를 찾지 못했습니다. 검색어를 줄이거나 분야를 넓혀 보세요.',!got||!!bad)
+ }catch(e){say(e instanceof Halt?e.message:'문제를 만드는 중 오류가 났습니다: '+e.message,true)}
+ busy=false;$('go').disabled=$('more').disabled=false;$('pg').firstChild.style.width='0';draw()}
+/* ---- 화면 ---- */
+const url=s=>`https://www.law.go.kr/LSW/precInfoP.do?precSeq=${encodeURIComponent(s)}`,kind=c=>/\d(마|그|모|스|으|카[가-힣])\d/.test(c)?'자':'선고';
+const src=q=>`대법원 ${esc(q.d)} ${kind(q.c)} <a href="${url(q.s)}" target="_blank" rel="noopener">${esc(q.c)}</a>${q.en?' 전원합의체':''}${q.un?' (공보 미수록)':''}${q.nm?' · '+esc(q.nm):''}${q.l?'<br>법리: '+esc(q.l):''}`;
+const why=q=>q.t==='ox'?(q.note!=null?`<p class="pre">${esc(q.note)}</p>`:q.e?`<p class="pre">${esc(q.e)}</p>`:q.ai?`<p class="s">AI 정리(검토 전)</p><p>${esc(q.ai)}</p>`:''):'';
+const ansT=q=>`${q.a?'O':'X'} (${q.p?'원칙적 ':''}${q.a?'적극':'소극'}${q.p?', 예외 있음':''})`;
+function view(q,i){const D=q.done;let h='';
+ if(q.t==='ox')h=`<div class="ox"><button class="o ${D&&q.a?'r':''}" data-v="1" ${D?'disabled':''} aria-label="O">O</button><button class="x ${D&&!q.a?'r':''}" data-v="0" ${D?'disabled':''} aria-label="X">X</button></div>`+(D?`<div class="a"><p><strong class="${q.ok?'ok':'no'}">${q.ok?'맞았습니다.':'틀렸습니다.'}</strong> 정답은 ${ansT(q)}</p><p class="s">${src(q)}</p>${why(q)}</div>`:'');
+ if(q.t==='chg')h=`<p class="s">지금 유효한 판례의 태도는 어느 쪽인가요?</p><div class="two">${q.ord.map(v=>`<button data-v="${v}" ${D?'disabled':''} class="${D?(v?'r':q.ok?'':'n'):''}">${esc(v?q.nw:q.old)}</button>`).join('')}</div>`+(D?`<div class="a"><p><strong class="${q.ok?'ok':'no'}">${q.ok?'맞았습니다.':'틀렸습니다.'}</strong></p><p class="s">${src(q)}</p><p>변경된 범위: ${esc(q.sc)}</p><p class="s">변경된 판례: ${esc(q.olds)}</p></div>`:'');
+ if(q.t==='card')h=D?`<div class="a">${q.b.map(([t,c])=>`<p>${esc(t)} <span class="s">(대법원 ${esc(c)})</span></p>`).join('')}<p class="s">법리: ${esc(q.l)}</p></div>`:'<button class="b m" data-v="2">모범답안 보기</button>';
+ return h}
+function editor(q){return `<div class="ed"><label>문제<textarea rows="4" data-e="q">${esc(q.q)}</textarea></label>`+(q.t==='ox'?`<div class="row">정답 <select data-e="a"><option value="1" ${q.a?'selected':''}>O</option><option value="0" ${q.a?'':'selected'}>X</option></select></div><label>해설<textarea rows="5" data-e="note">${esc(q.note!=null?q.note:q.e||q.ai)}</textarea></label>`:q.t==='chg'?`<label>현재 법리 (정답)<textarea rows="3" data-e="nw">${esc(q.nw)}</textarea></label><label>종전 법리<textarea rows="3" data-e="old">${esc(q.old)}</textarea></label>`:`<label>모범답안<textarea rows="6" data-e="b">${esc(q.b.map(x=>x[0]+' ('+x[1]+')').join('\n'))}</textarea></label>`)+`<p class="s" style="margin:0">${q.c?src(q):'법리: '+esc(q.l)}</p></div>`}
+function art(q,i){return `<article data-i="${i}"><h2><span>${i+1}번 · ${esc(q.f)}</span>${edit?'<button class="b" data-del="1">빼기</button>':''}</h2>${edit?editor(q):`<p class="q">${esc(q.q)}</p>`+view(q,i)}</article>`}
+function score(){const g=Q.filter(q=>q.t!=='card'&&q.done);$('sc').textContent=edit?`${Q.length}문제 편집 중`:g.length?`${g.length}문제 중 ${g.filter(q=>q.ok).length}개 정답`:`${Q.length}문제`}
+function draw(){$('tool').hidden=!Q.length;$('mode').textContent=edit?'풀기로 돌아가기':'편집하기';$('list').innerHTML=Q.map(art).join('');score()}
+$('list').onclick=e=>{const b=e.target.closest('button'),a=b&&b.closest('article');if(!a)return;const i=+a.dataset.i,q=Q[i];if(b.dataset.del){Q.splice(i,1);draw();return}if(q.done||b.dataset.v==null)return;q.done=true;q.ok=q.t==='ox'?+b.dataset.v===q.a:q.t==='chg'?b.dataset.v==='1':true;a.outerHTML=art(q,i);score()};
+$('list').oninput=e=>{const k=e.target.dataset.e;if(!k)return;const q=Q[+e.target.closest('article').dataset.i],v=e.target.value;if(k==='a'){q.a=+v;q.p=false}else if(k==='b')q.b=v.split('\n').filter(x=>x.trim()).map(x=>{const m=x.match(/^(.*) \((\d+[가-힣]+\d+)\)$/);return m?[m[1],m[2]]:[x,'']});else q[k]=v;q.done=false;q.mod=true};
+$('mode').onclick=()=>{edit=!edit;draw()};$('more').onclick=()=>make(true);$('set').onsubmit=e=>{e.preventDefault();if($('sd').checked&&!files){say('먼저 ‘폴더 고르기’로 위키 폴더를 고르세요.',true);return}edit=false;make(false)};
+const cite=q=>q.c?`대법원 ${q.d} ${kind(q.c)} ${q.c}${q.en?' 전원합의체':''}`:'';
+const body=q=>q.t==='chg'?`\n   ① ${q.ord[0]?q.nw:q.old}\n   ② ${q.ord[1]?q.nw:q.old}`:'';
+const key=q=>q.t==='ox'?`${ansT(q)}  ${cite(q)}\n   ${(q.note!=null?q.note:q.e||(q.ai?'[AI 정리, 검토 전] '+q.ai:'')).replace(/\n/g,'\n   ')}`:q.t==='chg'?`${q.ord[0]?'①':'②'}  ${cite(q)}\n   변경된 범위: ${q.sc}`:q.b.map(x=>x[0]+(x[1]?` (대법원 ${x[1]})`:'')).join('\n   ');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const text=()=>`민사판례 문제 (${today()}, ${Q.length}문제)\n\n`+Q.map((q,i)=>`${i+1}. ${q.q}${q.t==='ox'?'  (    )':''}${body(q)}`).join('\n\n')+`\n\n\n[정답과 해설]\n\n`+Q.map((q,i)=>`${i+1}. ${key(q)}`).join('\n\n')+'\n';
+$('sav').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text().replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.download=`민사판례_문제_${today()}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('prt').onclick=()=>{$('paper').innerHTML=`<h1>민사판례 문제</h1><ol>${Q.map(q=>`<li class="pre">${esc(q.q+(q.t==='ox'?'  (    )':'')+body(q))}</li>`).join('')}</ol><div class="key"><h1>정답과 해설</h1><ol>${Q.map(q=>`<li class="pre">${esc(key(q))}</li>`).join('')}</ol></div>`;window.print()};
+for(const i of['sw','sd'])$(i).onchange=()=>{const d=$('sd').checked;$('pick').hidden=$('dn').hidden=!d;if(!d){files=null}else if($('dir').files.length)load()};
+function load(){const m=new Map();for(const f of $('dir').files){const p=(f.webkitRelativePath||f.name).normalize('NFC'),x=p.match(/(?:^|\/)((?:판례|법리|조문|공보)\/.+\.md)$/)||(/(?:^|\/)wiki\/index\.md$|^[^/]+\/index\.md$/.test(p)?[0,'index.md']:null);if(x&&!/\/(raw|drafts|templates)\//.test(p))m.set(x[1],f)}
+ files=m;idx=null;for(const k of cache.keys())if(k.startsWith('d:'))cache.delete(k);$('dn').textContent=m.has('index.md')?`위키 페이지 ${m.size.toLocaleString()}개를 찾았습니다`:'이 폴더에는 위키가 없습니다';say(m.has('index.md')?'조건을 고르고 ‘문제 만들기’를 누르세요.':'위키 저장소 폴더(law-wiki 또는 llm-wiki)나 그 안의 wiki 폴더를 고르세요.',!m.has('index.md'))}
+$('pick').onclick=()=>$('dir').click();$('dir').onchange=load;
+}
+</script></body></html>

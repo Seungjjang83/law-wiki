@@ -30,7 +30,7 @@
 ├── templates/                ← 페이지 템플릿 (수정 시 이 문서와 함께 갱신)
 ├── docs/AUTOMATION.md        ← 예약 작업 실행 지침
 ├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · build_quiz.py(퀴즈 생성)
-├── quiz/                     ← '민사판례 O/X' 퀴즈. index.html은 화면 원본, 민사판례_OX퀴즈.html은 생성물(손으로 고치지 않는다)
+├── quiz/                     ← '민사판례 O/X' 퀴즈. index.html은 화면 원본, 민사판례_OX퀴즈.html은 생성물(손으로 고치지 않는다). 판례문제_만들기.html은 위키를 실시간으로 읽어 문제를 만드는 별도 프로그램(index.md와 페이지 형식에 의존하므로 형식을 바꾸면 함께 고친다)
 ├── drafts/{사건번호}.json   ← 공보 미수록 판례의 AI 초안. build_pages.py가 페이지에 넣는다.
 ├── raw/
 │   ├── api/{호}/{판례정보일련번호}.xml   ← API 응답 원본. 공보 호별 폴더(예: api/699/). 불변. 절대 수정하지 않는다.
