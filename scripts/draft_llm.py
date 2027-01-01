@@ -5,6 +5,7 @@
   python scripts/draft_llm.py                      # 2) 나머지 전부(끝난 건 건너뜀. 중단 후 다시 실행하면 이어서)
   python scripts/build_pages.py && python scripts/lint.py   # 3) 초안을 위키 페이지에 반영(API 호출 없음)
 
+  --year 2023 2022(선고연도만 처리)
   --model 모델ID  --base 주소  --workers 동시호출수  --case 2024다326022  --redo-flagged(확인필요 건 재작성)
 API 키는 환경변수 LLM_API_KEY에서 읽고, 없으면 실행할 때 물어본다(화면과 파일에 남기지 않음).
 raw/git의 공개 판례만 전송한다. 표준 라이브러리만 사용(Python 3.8 이상).
@@ -162,8 +163,9 @@ def cases():
         if c['id'] not in C or int(C[c['id']]['seq'])<int(c['seq']): C[c['id']]=c
     return list(C.values())
 def main():
-    p=argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter,description=__doc__);p.add_argument('--base',default='https://apis.opengateway.ai/v1');p.add_argument('--model',default='deepseek/deepseek-v4.1-flash-eco');p.add_argument('--limit',type=int);p.add_argument('--workers',type=int,default=2);p.add_argument('--max-tokens',type=int,default=24000);p.add_argument('--effort');p.add_argument('--max-param',default='max_completion_tokens',help='max_tokens만 받는 API면 max_tokens');p.add_argument('--case',nargs='*');p.add_argument('--reverse',action='store_true',help='목록 끝에서부터(다른 모델을 창 하나 더 열어 함께 돌릴 때)');p.add_argument('--redo-flagged',action='store_true');p.add_argument('--price-in',type=float,default=0.03);p.add_argument('--price-out',type=float,default=0.12);a=p.parse_args()
+    p=argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter,description=__doc__);p.add_argument('--base',default='https://apis.opengateway.ai/v1');p.add_argument('--model',default='deepseek/deepseek-v4.1-flash-eco');p.add_argument('--limit',type=int);p.add_argument('--workers',type=int,default=2);p.add_argument('--max-tokens',type=int,default=24000);p.add_argument('--effort');p.add_argument('--max-param',default='max_completion_tokens',help='max_tokens만 받는 API면 max_tokens');p.add_argument('--case',nargs='*');p.add_argument('--year',nargs='*',help='선고연도만 처리. 예: --year 2023 2022');p.add_argument('--reverse',action='store_true',help='목록 끝에서부터(다른 모델을 창 하나 더 열어 함께 돌릴 때)');p.add_argument('--redo-flagged',action='store_true');p.add_argument('--price-in',type=float,default=0.03);p.add_argument('--price-out',type=float,default=0.12);a=p.parse_args()
     todo=cases()
+    if a.year: todo=sorted((c for c in todo if c['date'][:4] in a.year),key=lambda c:c['date'],reverse=True)
     if a.case: todo=[c for c in todo if c['id'] in a.case]
     F=found()
     def need(c):
