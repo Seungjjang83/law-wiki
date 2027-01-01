@@ -1,7 +1,8 @@
 """위키 전체를 위키백과처럼 넘겨 보는 HTML 파일 하나로 만든다. 인터넷·설치 없이 브라우저로 연다.
   python scripts/build_viewer.py            # viewer/민사_판례공보_위키.html
+  python scripts/build_viewer.py --web 폴더  # 공개 페이지용: index.html과 본문 묶음(*.bin)을 나눠 저장
 화면 틀은 viewer/template.html, 내용은 wiki/의 마크다운 그대로다. 파이썬 표준 라이브러리만 쓴다."""
-import base64,gzip,json,re
+import base64,gzip,hashlib,json,re,sys
 from collections import defaultdict
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent;WIKI=ROOT/'wiki';OUT=ROOT/'viewer'/'민사_판례공보_위키.html'
@@ -16,7 +17,7 @@ def parse(t):
             if not isinstance(fm[key],list): fm[key]=[]
             fm[key].append(l.strip()[2:].strip().strip('"'))
     return fm,t[e+4:].lstrip('\n')
-def pack(o): return base64.b64encode(gzip.compress(json.dumps(o,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0)).decode()
+def pack(o): return gzip.compress(json.dumps(o,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0)
 SHOW={'판례':['사건번호','병합사건','사건명','선고일자','판결유형','재판부','사건종류','결론','공보','status','변경판례','변경한판례','작성상태','법리'],'법리':['분야','판례수','관련조문','최종갱신'],'조문':['법령','조문','판례수']}
 def main():
     P=[];files=[p for p in sorted(WIKI.rglob('*.md'))]+[ROOT/'CLAUDE.md']
@@ -52,8 +53,18 @@ def main():
     for q,b,_ in P:
         if size>3_000_000: S.append({});num+=1;size=0
         S[num][q['id']]=b;q['n']=num;size+=len(b.encode());q['b']=sorted(back[q['id']])
-    data='<script type="text/plain" id="meta">'+pack([q for q,_,_ in P])+'</script>\n'+'\n'.join(f'<script type="text/plain" id="b{i}">{pack(s)}</script>' for i,s in enumerate(S))
+    web=Path(sys.argv[sys.argv.index('--web')+1]) if '--web' in sys.argv else None;out=web/'index.html' if web else OUT
+    if web:
+        web.mkdir(parents=True,exist_ok=True)
+        for f in web.glob('*.bin'): f.unlink()
+    data=[]
+    for n,o in [('meta',[q for q,_,_ in P])]+[(f'b{i}',s) for i,s in enumerate(S)]:
+        z=pack(o)
+        if web: (web/f'{n}.bin').write_bytes(z);data.append(f'<script type="text/plain" id="{n}" data-src="{n}.bin?v={hashlib.md5(z).hexdigest()[:8]}"></script>')
+        else: data.append(f'<script type="text/plain" id="{n}">{base64.b64encode(z).decode()}</script>')
+    data='\n'.join(data)
     c=[q for q,_,_ in P if '판례/본 수집' in q['c']];t=(ROOT/'viewer'/'template.html').read_text('utf-8')
     t=t.replace('{{RANGE}}',f'{len(c):,}건 ({min(q["d"] for q in c)[:4]}~{max(q["d"] for q in c)[:4]}년 선고)').replace('{{DATA}}',data)
-    OUT.write_text(t,'utf-8',newline='\n');print(f'문서 {len(P):,} · 판례 {len(c):,} · {OUT.stat().st_size/1e6:.1f}MB → {OUT}')
+    if web: t=t.replace('<title>','<meta name="robots" content="noindex">\n<title>',1)
+    out.write_text(t,'utf-8',newline='\n');print(f'문서 {len(P):,} · 판례 {len(c):,} · {sum(f.stat().st_size for f in (web.iterdir() if web else [out]))/1e6:.1f}MB → {out}')
 if __name__=='__main__': main()

@@ -140,7 +140,9 @@ h1.ti{font:700 clamp(26px,3.6vw,38px)/1.15 "Noto Serif KR",serif;margin:0 0 10px
 <script>
 (async () => {
 const unzip = async el => {
-  const b = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
+  let b;
+  if (el.dataset.src) { const r = await fetch(el.dataset.src); if (!r.ok) throw new Error('내려받기 실패 ' + r.status); b = await r.arrayBuffer(); }
+  else b = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 };
 if (!('DecompressionStream' in window)) { document.getElementById('doc').innerHTML = '<p>이 브라우저에서는 열 수 없습니다. 크롬, 엣지 또는 사파리 최신판으로 열어 주세요.</p>'; return; }
@@ -150,7 +152,7 @@ const HOME = 'index';
 const ids = Object.keys(D);
 /* 본문은 묶음으로 압축되어 있고 볼 때 푼다 */
 const SH = {};
-const shard = n => SH[n] ??= unzip(document.getElementById('b' + n));
+const shard = n => SH[n] ??= unzip(document.getElementById('b' + n)).catch(e => { delete SH[n]; throw e; });
 const bodyOf = async id => (await shard(D[id].n))[id];
 
 /* 마크다운 → HTML */
@@ -310,7 +312,7 @@ function renderCat(name) {
 
 /* 검색 */
 let FULL;
-const loadAll = async () => { const n = document.querySelectorAll('script[id^="b"]').length, o = Object.create(null); for (let i = 0; i < n; i++) Object.assign(o, await shard(i)); return o; };
+const loadAll = async () => { const n = document.querySelectorAll('script[id^="b"]').length; return Object.assign(Object.create(null), ...await Promise.all(Array.from({length: n}, (_, i) => shard(i)))); };
 const plain = s => s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[\^[^\]]*\]:?|[#*>|`]+|-{3,}/g, ' ').replace(/\s+/g, ' ');
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
 function titleHits(q, n) {
@@ -406,6 +408,9 @@ const POOL = ids.filter(id => !D[id].s && (D[id].y === '판례' || D[id].y === '
 const hashOf = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 const cur = () => { const h = hashOf(); return D[h] ? h : HOME; };
 async function route() {
+  try { await go(); } catch (e) { doc.innerHTML = '<p>문서를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로 고쳐 주세요.</p>'; console.warn(e); }
+}
+async function go() {
   const h = hashOf();
   tip.style.display = 'none';
   if (h === 'random') { location.replace(url(POOL[Math.floor(Math.random() * POOL.length)])); return; }
@@ -418,7 +423,7 @@ async function route() {
 addEventListener('hashchange', route);
 renderSide();
 route();
-})();
+})().catch(e => { document.getElementById('doc').innerHTML = '<p>위키를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로 고쳐 주세요.</p>'; console.warn(e); });
 </script>
 </body>
 </html>

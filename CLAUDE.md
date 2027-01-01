@@ -32,7 +32,7 @@
 ├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · build_quiz.py(퀴즈 생성) · build_rag.py(로컬 LLM용 검색 DB 생성) · legal_rag.py(검색·인용 검증·Ollama 질의) · build_viewer.py(열람용 HTML 생성)
 ├── 판례 목록.base · 조문 목록.base  ← Obsidian 표 보기. frontmatter 항목 이름을 바꾸면 함께 고친다.
 ├── rag/                      ← build_rag.py 생성물(판례위키.db 등). 저장소에 올리지 않는다(.gitignore).
-├── viewer/                   ← 위키 열람용 HTML. template.html이 화면 원본이고, 민사_판례공보_위키.html은 build_viewer.py 생성물(저장소에 올리지 않는다). 페이지 형식을 바꾸면 함께 고친다.
+├── viewer/                   ← 위키 열람용 HTML. template.html이 화면 원본이고, 민사_판례공보_위키.html은 build_viewer.py 생성물(저장소에 올리지 않는다). 공개 주소는 https://seungjjang83.github.io/law-wiki/wiki/ 이고, `build_viewer.py --web {gh-pages 폴더}/wiki`로 만들어 gh-pages 브랜치에 올린다. 페이지 형식을 바꾸면 함께 고친다.
 ├── quiz/                     ← '민사판례 O/X' 퀴즈. index.html은 화면 원본, 민사판례_OX퀴즈.html은 생성물(손으로 고치지 않는다). 판례문제_만들기.html은 위키를 실시간으로 읽어 문제를 만드는 별도 프로그램(index.md와 페이지 형식에 의존하므로 형식을 바꾸면 함께 고친다)
 ├── drafts/{사건번호}.json   ← 공보 미수록 판례의 AI 초안. build_pages.py가 페이지에 넣는다.
 ├── raw/
