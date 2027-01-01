@@ -29,7 +29,9 @@
 ├── CLAUDE.md                 ← 이 문서
 ├── templates/                ← 페이지 템플릿 (수정 시 이 문서와 함께 갱신)
 ├── docs/AUTOMATION.md        ← 예약 작업 실행 지침
-├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · build_quiz.py(퀴즈 생성)
+├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · build_quiz.py(퀴즈 생성) · build_rag.py(로컬 LLM용 검색 DB 생성) · legal_rag.py(검색·인용 검증·Ollama 질의)
+├── 판례 목록.base · 조문 목록.base  ← Obsidian 표 보기. frontmatter 항목 이름을 바꾸면 함께 고친다.
+├── rag/                      ← build_rag.py 생성물(판례위키.db 등). 저장소에 올리지 않는다(.gitignore).
 ├── quiz/                     ← '민사판례 O/X' 퀴즈. index.html은 화면 원본, 민사판례_OX퀴즈.html은 생성물(손으로 고치지 않는다). 판례문제_만들기.html은 위키를 실시간으로 읽어 문제를 만드는 별도 프로그램(index.md와 페이지 형식에 의존하므로 형식을 바꾸면 함께 고친다)
 ├── drafts/{사건번호}.json   ← 공보 미수록 판례의 AI 초안. build_pages.py가 페이지에 넣는다.
 ├── raw/
@@ -162,6 +164,12 @@ ISO 형식 `YYYY-MM-DD`.
 - 뒤 호의 판례로 기존 법리를 보완할 때는 `data_{호}.py`의 `EXTEND`(문장·사례·메모 추가)를, 판례 변경으로 기존 법리를 고칠 때는 해당 호 데이터나 `OVERRIDE`를 쓴다. 기존 법리를 `None`으로 적으면 정의는 앞 호 데이터를 그대로 쓴다.
 - 공보 페이지 체크박스와 실제 판례 페이지 불일치
 - 생성기는 변경된 판례(`status: 변경됨`)가 `## 현재 법리`의 근거로 쓰이면 실행을 멈춘다(assert).
+
+### 6.4 로컬 LLM용 검색 자료
+- `python scripts/build_rag.py`가 위키 전체를 `rag/판례위키.db`로 만든다. 위키를 갱신(Pull)하면 다시 실행한다. 파이썬 표준 라이브러리만 쓴다.
+- 근거로 내는 글은 판결 원문뿐이다. AI가 쓴 정리와 법리 페이지는 찾는 데만 쓴다(`chunks.ai=1`).
+- `변경됨` 판례는 기본 검색에서 빼고 따로 알린다. 반대·별개·보충의견도 기본으로 뺀다.
+- 페이지 형식(섹션 이름, frontmatter)을 바꾸면 `build_rag.py`도 함께 고친다.
 
 ## 7. index.md와 log.md
 

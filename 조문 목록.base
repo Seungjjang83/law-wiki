@@ -1,0 +1,23 @@
+filters:
+  and:
+    - type == "조문"
+    - file.inFolder("wiki/조문")
+views:
+  - type: table
+    name: 판례가 많은 조문
+    order:
+      - 법령
+      - file.name
+      - 판례수
+      - 관련법리
+    sort:
+      - property: 판례수
+        direction: DESC
+  - type: table
+    name: 법령별
+    groupBy:
+      property: 법령
+      direction: ASC
+    order:
+      - file.name
+      - 판례수

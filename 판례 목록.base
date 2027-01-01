@@ -1,0 +1,74 @@
+filters:
+  and:
+    - type == "판례"
+    - file.inFolder("wiki/판례")
+views:
+  - type: table
+    name: 본 수집 판례
+    filters:
+      and:
+        - stub != true
+    order:
+      - file.name
+      - 선고일자
+      - 사건명
+      - 결론
+      - 재판부
+      - status
+      - 작성상태
+      - 공보
+      - 법리
+    sort:
+      - property: 선고일자
+        direction: DESC
+  - type: table
+    name: 전원합의체
+    filters:
+      and:
+        - stub != true
+        - 재판부 == "전원합의체"
+    order:
+      - file.name
+      - 선고일자
+      - 사건명
+      - 결론
+      - 변경한판례
+  - type: table
+    name: 변경된 판례
+    filters:
+      or:
+        - status == "일부변경"
+        - status == "변경됨"
+    order:
+      - file.name
+      - 선고일자
+      - 사건명
+      - status
+      - 변경판례
+  - type: table
+    name: 공보 미수록 (AI 초안)
+    filters:
+      and:
+        - stub != true
+        - file.hasProperty("작성상태")
+    order:
+      - file.name
+      - 선고일자
+      - 사건명
+      - 결론
+      - 작성상태
+    sort:
+      - property: 선고일자
+        direction: DESC
+  - type: table
+    name: 스텁
+    filters:
+      and:
+        - stub == true
+    order:
+      - file.name
+      - 선고일자
+      - 법원
+      - 사건명
+      - 사건종류
+      - status
