@@ -310,6 +310,9 @@ ISSUES = {
 "743": dict(date="2026-12-01", vol="공2026하", items=[("2024다255113", None), ("2024다279324", None), ("2026다203092", None), ("2024다226825", None), ("2024다261859", None), ("2026다204200", None), ("2026마6249", None)]),
     "744": dict(date="2026-12-15", vol="공2026하", items=[("2026다202200", None), ("2023다259347", None), ("2025다213593", None), ("2025다218244", None), ("2025다219022", None), ("2025다220538", None), ("2026다200913", None), ("2026다204448", None)]),
 }
+# 목록 출처(요약본 첨부)가 대법원 서버 오류로 열리지 않아 비워 둔 호: {호: (발행일, 확인일)}. 목록을 확정하면 지우고 ISSUES에 넣는다.
+SKIPPED = {"471": ("2015-08-01", "2027-01-01"), "469": ("2015-07-01", "2027-01-01")}
+assert not SKIPPED.keys() & ISSUES.keys(), "SKIPPED와 ISSUES에 같은 호가 있음"
 CASE_ISSUE = {no: (iss, page) for iss, v in ISSUES.items() for no, page in v["items"]}
 
 
@@ -635,7 +638,9 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
 
 
 # ---------- 공보 미수록 목록 ----------
-UNREPORTED_NOTE = f"수집한 공보(제{min(map(int, ISSUES))}~{max(map(int, ISSUES))}호) 민사 목록에 없음"
+_gap = sorted(int(i) for i in SKIPPED if min(map(int, ISSUES)) < int(i) < max(map(int, ISSUES)))
+UNREPORTED_NOTE = (f"수집한 공보(제{min(map(int, ISSUES))}~{max(map(int, ISSUES))}호"
+                   + (f", 첨부 오류로 비운 제{'·'.join(map(str, _gap))}호 제외" if _gap else "") + ") 민사 목록에 없음")
 
 
 def build_unreported(data):
@@ -855,6 +860,8 @@ def build_index():
     out += ["", "## 판례 변경 목록", "<!-- 질의 응답 시 우선 확인 -->", "",
             "| 변경 판례 | 변경된 판례 | 법리 |", "|---|---|---|", *chg_rows, "",
             "## 공보 호별 목록", "", "| 공보 | 호 | 민사 판례 수 | 수집 완료 |", "|---|---|---|---|", *iss_rows, "",
+            *(["### 비워 둔 호", "", "대법원 서버의 요약본 첨부 오류로 수록 목록을 확정하지 못한 호. 첨부가 열리면 수집한다.", "",
+               "| 호 | 발행일 | 마지막 확인일 |", "|---|---|---|", *[f"| {i} | {d} | {c} |" for i, (d, c) in sorted(SKIPPED.items())], ""] if SKIPPED else []),
             "### 공보 미수록", "", *[f"- [[{p.stem}]] (판례 {fmv(p.read_text(encoding='utf-8'), '민사판례수')}건)" for p in sorted((WIKI / "공보").glob("미수록_*.md"))], "",
             "## 조문 색인", "<!-- 해석 판례가 2건 이상인 조문만 올린다. -->", *(multi or ["해당 없음"]), ""]
     (WIKI / "index.md").write_text("\n".join(out), encoding="utf-8")
