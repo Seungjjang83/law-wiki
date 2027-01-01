@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>민사 판례공보 위키</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 정중한 참고서. 판례집을 펼쳐 놓은 듯 조용하고 촘촘하게.
+   IDEA: 법원도서관 서가의 판례집 — 버건디 클로스 장정 띠, 흰 지면, 번호 매긴 항목.
+   PICTURE: 문서 그 자체(정보 상자, 목차, 번호 매긴 절)가 화면의 중심.
+   COLOUR and TYPE: 장정 버건디 #7a1f2b, 지면 흰색, 먹색 본문, 프러시안 블루 링크, 변경 판례는 주홍 경고. Noto Serif KR 제목 + Noto Sans KR 본문.
+   LAYOUT: 상단 장정 띠(검색), 본문 단 + 우측 색인 단(1000px 이상), 좁은 화면은 한 단. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ee,#121214);--paper:light-dark(#ffffff,#1b1b1f);--ink:light-dark(#1d1d20,#e7e5e2);--mute:light-dark(#686670,#a3a1a8);
+--line:light-dark(#dcd8d2,#34333a);--soft:light-dark(#f7f5f2,#232228);--bind:#7a1f2b;--bind2:#5e1520;--link:light-dark(#0b4f8a,#79b4ec);
+--new:light-dark(#c1121f,#ff7b84);--warn:light-dark(#fff1f0,#3a1d20);--warnl:light-dark(#e8a3a6,#7a3438);--note:light-dark(#eef4fa,#1c2733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+a.new{color:var(--new)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+/* 상단 장정 띠 */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bind),var(--bind2));color:#fff;box-shadow:0 1px 0 #0003}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px max(3vw,12px)}
+.brand{color:#fff;font:700 19px/1.2 "Noto Serif KR",serif;letter-spacing:-.01em;white-space:nowrap;padding:6px 0}
+.brand small{display:block;font:400 11px/1.2 "Noto Sans KR",sans-serif;opacity:.75;letter-spacing:0}
+.nav{display:flex;flex-wrap:wrap;gap:2px}
+.nav a{color:#fff;opacity:.9;padding:8px 10px;border-radius:6px;font-size:14px;white-space:nowrap}
+.nav a:hover{background:#ffffff1f;text-decoration:none;opacity:1}
+.sbox{position:relative;margin-left:auto;flex:1 1 260px;max-width:380px}
+.sbox input{width:100%;height:40px;border:0;border-radius:8px;padding:0 44px 0 14px;font-size:16px;background:#fff;color:#1d1d20}
+.sbox button{position:absolute;right:4px;top:4px;height:32px;width:36px;border:0;border-radius:6px;background:var(--bind);color:#fff}
+.sug{position:absolute;left:0;right:0;top:44px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0003;overflow:hidden;display:none}
+.sug a{display:flex;gap:8px;align-items:baseline;padding:9px 12px;color:var(--ink);border-top:1px solid var(--line)}
+.sug a:first-child{border-top:0}
+.sug a.on,.sug a:hover{background:var(--soft);text-decoration:none}
+.sug .ty{flex:none;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.sug .al{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 본문 */
+.wrap{max-width:1240px;margin:auto;padding:18px max(3vw,12px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 280px}}
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,34px)}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+h1.ti{font:700 clamp(26px,3.6vw,38px)/1.15 "Noto Serif KR",serif;margin:0 0 10px;text-wrap:balance;letter-spacing:-.015em}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tools button,.tools a{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;padding:5px 11px;font-size:13px}
+.cats{border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:14px;margin:0 0 16px;background:var(--soft)}
+.cats b{margin-right:6px}.cats a+a::before{content:" · ";color:var(--mute)}
+.alert{border:1px solid var(--warnl);background:var(--warn);border-radius:6px;padding:12px 14px;margin:0 0 16px}
+.alert b{color:var(--new)}
+.info{float:right;width:min(330px,100%);margin:0 0 16px 20px;border:2px solid var(--bind);border-radius:6px;overflow:hidden;font-size:14px}
+.info .h{background:var(--bind);color:#fff;text-align:center;font-weight:700;padding:8px 10px;line-height:1.35}
+.info table{width:100%;border-collapse:collapse;margin:0}
+.info th{width:34%;background:var(--soft);text-align:left;font-weight:500;color:var(--mute)}
+.info th,.info td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top}
+@media(max-width:700px){.info{float:none;width:100%;margin:0 0 16px}}
+.toc{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:12px 18px 12px 16px;margin:4px 0 18px;background:var(--soft);font-size:15px;max-width:100%}
+.toc .h{font-weight:700;margin-bottom:4px}
+.toc a{display:block;padding:1px 0}.toc .l3{padding-left:1.4em;font-size:14px}
+.toc .n{color:var(--ink);margin-right:6px}
+.body h2,.body h3{border-bottom:1px solid var(--line);cursor:pointer;user-select:none;margin:28px 0 10px;clear:none;line-height:1.35}
+.body h2{font:700 22px/1.35 "Noto Serif KR",serif;padding-bottom:6px}
+.body h3{font-size:18px;font-weight:700;padding-bottom:4px}
+.body h2 .n,.body h3 .n{color:var(--link);margin-right:8px}
+.body h2::before,.body h3::before{content:"▾";display:inline-block;width:1em;color:var(--mute);font-size:.75em;transition:transform .15s}
+.body .fold::before{transform:rotate(-90deg)}
+.body .hid{display:none!important}
+.body blockquote{margin:0 0 16px;border-left:4px solid var(--bind);background:var(--soft);padding:8px 14px;border-radius:0 6px 6px 0}
+.body blockquote p{margin:4px 0}
+.body hr{border:0;border-top:1px dashed var(--line);margin:22px 0}
+.tw{overflow-x:auto;margin:0 0 16px}
+.body table{border-collapse:collapse;font-size:14.5px;min-width:60%}
+.body th,.body td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+.body th{background:var(--soft);font-weight:700;text-align:left}
+.body td:first-child{white-space:nowrap}
+.body ul,.body ol{padding-left:1.5em}
+.footnote-ref a,a.footnote-ref{font-size:12px;vertical-align:super;line-height:0}
+.footnote{font-size:14px;color:var(--mute);margin-top:28px}
+.footnote ol{padding-left:1.6em}
+.footnote li:target,.footnote li.hl{background:var(--note)}
+.footnote-backref{margin-left:4px}
+.tip{position:fixed;z-index:30;max-width:360px;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 24px #0003;border-radius:8px;padding:10px 12px;font-size:14px;display:none}
+.back{clear:both;margin-top:30px;border-top:2px solid var(--line);padding-top:12px;font-size:14px}
+.back .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 14px;margin-top:6px}
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+.card .h{background:var(--bind);color:#fff;font-weight:700;padding:8px 12px}
+.card .c{padding:8px 12px;max-height:420px;overflow:auto}
+.card .c a{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.card .c a span{color:var(--mute);flex:none;font-size:12px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.stat div{background:var(--paper);padding:8px 12px}
+.stat b{display:block;font:700 22px/1.2 "Noto Serif KR",serif;color:var(--bind)}
+:root[data-theme=dark] .stat b{color:#e59aa4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stat b{color:#e59aa4}}
+.list a{display:block;padding:6px 0;border-bottom:1px solid var(--line)}
+.list .sn{display:block;color:var(--mute);font-size:13.5px;line-height:1.5}
+.list mark{background:#ffe58a;color:#1d1d20}
+.flt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.flt button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;min-height:32px}
+.flt button.on{background:var(--bind);color:#fff;border-color:var(--bind)}
+.foot{text-align:center;font-size:12.5px;color:var(--mute);padding:0 12px 30px}
+@media(max-width:600px){.top{position:static}.nav a{padding:6px 8px;font-size:13px}.sbox{max-width:none;flex-basis:100%}.brand{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.body p,.body td,.body li{overflow-wrap:anywhere}
+.more{display:block;width:100%;margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.load{color:var(--mute);padding:40px 0;text-align:center}
+@media print{.top,.side,.tools,.toc,.crumb,.cats,.back,.foot,.tip{display:none!important}body{background:#fff;font-size:11pt}.wrap{display:block;padding:0;max-width:none}.doc{border:0;padding:0}.body .hid{display:revert!important}.body h2::before,.body h3::before{content:none}.body h2,.body h3{break-after:avoid}a{color:inherit}.tw{overflow:visible}.info{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#">민사 판례공보 위키<small>대법원 민사 판례 {{RANGE}}</small></a>
+  <nav class="nav">
+    <a href="#">대문</a>
+    <a href="#cat-doctrine">법리 목록</a>
+    <a href="#cat-changed">변경된 판례</a>
+    <a href="#cat-cases">수집 판례</a>
+    <a href="#cat-draft">공보 미수록</a>
+    <a href="#random" id="rnd">임의 문서</a>
+  </nav>
+  <form class="sbox" id="sf" autocomplete="off" role="search">
+    <input id="q" type="search" placeholder="사건번호·법리·조문 검색" aria-label="검색">
+    <button aria-label="검색">⌕</button>
+    <div class="sug" id="sug"></div>
+  </form>
+</div></header>
+<div class="wrap">
+  <main class="doc" id="doc"><p class="load">위키를 여는 중입니다.</p></main>
+  <aside class="side" id="side"></aside>
+</div>
+<div class="foot">국가법령정보센터 Open API 원문과 LLM 정리로 만든 연구용 위키입니다. 판시사항·판결요지·참조조문·참조판례는 원문 그대로이고, 요약·법리 정리는 AI가 작성했습니다. '공보 미수록' 판례의 원문은 비공식 사본입니다. 인용 전 원문을 확인하십시오.</div>
+<div class="tip" id="tip"></div>
+{{DATA}}
+<script>
+(async () => {
+const unzip = async el => {
+  const b = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+};
+if (!('DecompressionStream' in window)) { document.getElementById('doc').innerHTML = '<p>이 브라우저에서는 열 수 없습니다. 크롬, 엣지 또는 사파리 최신판으로 열어 주세요.</p>'; return; }
+const LIST = await unzip(document.getElementById('meta'));
+const D = Object.create(null); for (const p of LIST) D[p.id] = p;
+const HOME = 'index';
+const ids = Object.keys(D);
+/* 본문은 묶음으로 압축되어 있고 볼 때 푼다 */
+const SH = {};
+const shard = n => SH[n] ??= unzip(document.getElementById('b' + n));
+const bodyOf = async id => (await shard(D[id].n))[id];
+
+/* 마크다운 → HTML */
+const LAWURL = 'https://www.law.go.kr/LSW/precInfoP.do?precSeq=';
+const ref = (to, label) => { const id = D[to] ? to : D[to.split('/').pop()] ? to.split('/').pop() : ''; return id ? `<a class="wl" href="#${encodeURIComponent(id)}">${label}</a>` : `<span>${label}</span>`; };
+let FN;
+function inline(s) {
+  const keep = []; const put = h => '\x01' + (keep.push(h) - 1) + '\x02';
+  s = s.replace(/`([^`]+)`/g, (_, c) => put(`<code>${esc(c)}</code>`))
+    .replace(/\[\[([^\]|]+?)(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => put(ref(a.split('#')[0].trim(), esc(b || a.split('/').pop()))))
+    .replace(/\[\^([^\]]+)\]/g, (_, k) => { let n = FN.order.indexOf(k) + 1; if (!n) n = FN.order.push(k); return put(`<sup><a class="footnote-ref" href="#fn-${encodeURIComponent(k)}">[${n}]</a></sup>`); })
+    .replace(/https?:\/\/[^\s)<>"']+/g, u => put(`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`));
+  s = esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  while (/\x01\d+\x02/.test(s)) s = s.replace(/\x01(\d+)\x02/g, (_, i) => keep[i]);
+  return s;
+}
+const cells = l => { const k = []; l = l.trim().replace(/\[\[[^\]]*\]\]|`[^`]*`|\\\|/g, m => '\x03' + (k.push(m === '\\|' ? '|' : m) - 1) + '\x04').replace(/^\||\|$/g, ''); return l.split('|').map(c => inline(c.trim().replace(/\x03(\d+)\x04/g, (_, i) => k[i]))); };
+function md(src) {
+  FN = {order: [], def: {}};
+  const L = src.replace(/<!--[\s\S]*?-->/g, '').split('\n').filter(l => { const m = l.match(/^\[\^([^\]]+)\]:\s*(.*)$/); if (m) FN.def[m[1]] = m[2]; return !m; });
+  const out = []; let i = 0;
+  const special = l => /^(#{1,6} |[-*] |\d{1,2}\. (?!\d+\.)|\||>|---+\s*$|```)/.test(l);
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if (m = l.match(/^(#{1,6}) (.*)$/)) { out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++; }
+    else if (/^---+\s*$/.test(l)) { out.push('<hr>'); i++; }
+    else if (l.startsWith('```')) { const b = []; i++; while (i < L.length && !L[i].startsWith('```')) b.push(L[i++]); i++; out.push(`<div class="tw"><pre>${esc(b.join('\n'))}</pre></div>`); }
+    else if (l.startsWith('>')) { const b = []; while (i < L.length && L[i].startsWith('>')) b.push(L[i++].replace(/^> ?/, ''));
+      const c = b[0].match(/^\[!(\w+)\][+-]?\s*(.*)$/); if (c) b.shift();
+      const h = b.filter(x => x.trim()).map(inline).join('<br>'); out.push(c ? `<div class="alert"><b>${inline(c[2])}</b><br>${h}</div>` : `<blockquote><p>${h}</p></blockquote>`); }
+    else if (l.startsWith('|')) { const b = []; while (i < L.length && L[i].startsWith('|')) b.push(L[i++]);
+      const sep = /^\|[\s:|-]+\|?\s*$/.test(b[1] || ''); const H = sep ? cells(b[0]) : null, R = b.slice(sep ? 2 : 0);
+      out.push(R.length || !H ? `<div class="tw"><table>${H ? `<thead><tr>${H.map(c => `<th>${c}</th>`).join('')}</tr></thead>` : ''}<tbody>${R.map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p>없음</p>'); }
+    else if (/^([-*] |\d{1,2}\. (?!\d+\.))/.test(l)) { const ol = /^\d/.test(l), rx = ol ? /^(\d{1,2})\. (?!\d+\.)/ : /^[-*] /, st = ol ? +l.match(rx)[1] : 1; let h = '';
+      while (i < L.length && rx.test(L[i])) { h += `<li>${inline(L[i++].replace(rx, ''))}`; const sub = [], ex = []; while (i < L.length && /^\s+\S/.test(L[i])) { const x = L[i++].trim(); (/^([-*]|\d+\.) /.test(x) ? sub : ex).push(inline(x.replace(/^([-*]|\d+\.) /, ''))); }
+        h += ex.map(x => '<br>' + x).join('') + (sub.length ? `<ul>${sub.map(x => `<li>${x}</li>`).join('')}</ul>` : '') + '</li>'; }
+      out.push(ol ? `<ol start="${st}">${h}</ol>` : `<ul>${h}</ul>`); }
+    else { const b = [inline(L[i++])]; while (i < L.length && L[i].trim() && !special(L[i])) b.push(inline(L[i++])); out.push(`<p>${b.join('<br>')}</p>`); }
+  }
+  if (FN.order.length) { let h = ''; for (let j = 0; j < FN.order.length; j++) { const k = FN.order[j]; h += `<li id="fn-${esc(k)}">${inline(FN.def[k] || `[[${k}]]`)}</li>`; } out.push(`<div class="footnote"><b>근거 판례</b><ol>${h}</ol></div>`); }
+  return out.join('\n');
+}
+const links = s => inline(s);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const doc = $('#doc'), side = $('#side');
+
+/* 분류 */
+const CATS = {};
+for (const id of ids) for (const c of D[id].c) (CATS[c] ||= []).push(id);
+const catId = n => 'c' + [...n].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7).toString(36);
+const CAT_BY = {}; for (const n in CATS) CAT_BY[catId(n)] = n;
+const SPECIAL = {'cat-draft': '판례/공보 미수록', 'cat-doctrine': '법리', 'cat-changed': '판례/변경된 판례', 'cat-cases': '판례/본 수집'};
+const catLink = n => `<a href="#${catId(n)}">${esc(n)}</a>`;
+const url = id => '#' + encodeURIComponent(id);
+const sortIds = arr => arr.slice().sort((a, b) => (D[b].d || '').localeCompare(D[a].d || '') || D[a].t.localeCompare(D[b].t, 'ko', {numeric: true}));
+
+/* 사이드 */
+function renderSide() {
+  const n = c => (CATS[c] || []).length;
+  const gong = (CATS['공보'] || []).filter(id => /_제\d+호/.test(D[id].k)).sort((a, b) => D[b].k.localeCompare(D[a].k));
+  const chg = sortIds(CATS['판례/변경된 판례'] || []);
+  const en = sortIds(CATS['판례/전원합의체'] || []);
+  side.innerHTML = `
+  <div class="card"><div class="h">위키 현황</div><div class="stat">
+    <div><b>${n('판례/본 수집')}</b>수집 판례</div><div><b>${n('법리')}</b>법리</div>
+    <div><b>${n('조문')}</b>조문</div><div><b>${n('판례/변경된 판례')}</b>변경된 판례</div></div></div>
+  <div class="card"><div class="h">판례공보 호별</div><div class="c">${gong.map(id => { const m = D[id].k.match(/(\d{4}-\d\d-\d\d)_제(\d+)호/); return `<a href="${url(id)}">제${m ? m[2] : ''}호 <span>${m ? m[1] : ''}</span></a>`; }).join('')}</div></div>
+  ${en.length ? `<div class="card"><div class="h">전원합의체</div><div class="c">${en.map(id => `<a href="${url(id)}">${esc(D[id].t.split(' ')[0])} <span>${D[id].d}</span></a>`).join('')}</div></div>` : ''}
+  <div class="card"><div class="h">변경된 판례</div><div class="c">${chg.map(id => `<a href="${url(id)}">${esc(D[id].t.replace(' (스텁)', ''))} <span>${D[id].d}</span></a>`).join('')}</div></div>`;
+}
+
+/* 문서 */
+async function renderPage(id) {
+  const p = D[id];
+  const src = await bodyOf(id);
+  if (cur() !== id) return;
+  const isChanged = p.c.includes('판례/변경된 판례');
+  let info = '';
+  const inf = Object.fromEntries(Object.entries(p.i || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(links).join(' · ') : links(v)]));
+  if (p.q) inf['판결문'] = `<a href="${LAWURL}${p.q}" target="_blank" rel="noopener">국가법령정보센터 전문</a>`;
+  const keys = Object.keys(inf);
+  if (keys.length) {
+    const lab = {status: '상태', 사건명: '사건명'};
+    info = `<div class="info"><div class="h">${esc(p.t.replace(' (스텁)', ''))}</div><table>${keys.map(k => `<tr><th>${lab[k] || k}</th><td>${inf[k]}</td></tr>`).join('')}</table></div>`;
+  }
+  const alert = isChanged ? `<div class="alert"><b>변경된 판례</b> — ${inf['변경판례'] ? inf['변경판례'] + ' 판결에 의해 ' : ''}이 판례의 견해는 변경되었습니다. 현재 법리의 근거로 인용하지 마십시오.</div>` : '';
+  const crumb = p.k.includes('/') ? p.k.split('/').slice(0, -1).join(' › ') : p.y;
+  doc.innerHTML = `<div class="crumb">${esc(crumb)}</div>
+    <h1 class="ti">${esc(p.t)}</h1>
+    <div class="tools"><a href="${url(id)}" data-act="back">역링크 ${(p.b || []).length}</a><button data-act="foldall">모두 접기/펴기</button><button data-act="print">인쇄·PDF</button></div>
+    ${p.y !== '대문' ? `<div class="cats"><b>분류</b>${p.c.map(catLink).join('')}</div>` : ''}
+    ${alert}${info}<div id="tocslot"></div><div class="body">${md(src)}</div>
+    ${(p.b || []).length ? `<div class="back" id="bl"><b>이 문서를 가리키는 문서 (${p.b.length})</b><div class="grid">${sortIds(p.b).map(b => `<a href="${url(b)}">${esc(D[b].t)}</a>`).join('')}</div></div>` : ''}`;
+  number();
+  if (id === HOME) doc.querySelectorAll('.body > h3, .body > h2').forEach(h => { if (/^H3$/.test(h.tagName) || /조문 색인|판례 변경 목록/.test(h.textContent)) fold(h, true); });
+  document.title = p.t + ' - 민사 판례공보 위키';
+}
+
+/* 절 번호·목차·접기 */
+function number() {
+  const body = doc.querySelector('.body');
+  const hs = [...body.querySelectorAll(':scope > h2, :scope > h3')];
+  let a = 0, b = 0; const toc = [];
+  for (const h of hs) {
+    let n;
+    if (h.tagName === 'H2') { a++; b = 0; n = a + '.'; } else { if (!a) a = 1; b++; n = a + '.' + b + '.'; }
+    h.id = 's-' + n.replace(/\.$/, '');
+    h.insertAdjacentHTML('afterbegin', `<a class="n" href="#${h.id}" data-sec>${n}</a>`);
+    toc.push(`<a class="l${h.tagName[1]}" href="#${h.id}" data-sec><span class="n">${n}</span>${esc(h.textContent.replace(n, ''))}</a>`);
+    h.addEventListener('click', e => { if (e.target.closest('a')) return; fold(h); });
+  }
+  if (hs.length >= 3) $('#tocslot').innerHTML = `<div class="toc"><div class="h">목차</div>${toc.join('')}</div>`;
+}
+function fold(h, force) {
+  const lvl = +h.tagName[1];
+  const close = force ?? !h.classList.contains('fold');
+  h.classList.toggle('fold', close);
+  let el = h.nextElementSibling;
+  while (el && !(/^H[23]$/.test(el.tagName) && +el.tagName[1] <= lvl) && !el.classList.contains('footnote')) {
+    el.classList.toggle('hid', close);
+    if (!close && /^H[23]$/.test(el.tagName)) el.classList.remove('fold');
+    el = el.nextElementSibling;
+  }
+}
+
+/* 목록 화면 */
+function renderList(title, items, opts = {}) {
+  const fl = opts.filters || [];
+  let cur = opts.cur || '', lim = 300;
+  const draw = () => {
+    const shown = cur ? items.filter(id => D[id].c.includes(cur)) : items;
+    doc.querySelector('.list').innerHTML = shown.slice(0, lim).map(id => `<a href="${url(id)}">${esc(D[id].t)}${opts.snip ? `<span class="sn">${opts.snip(id)}</span>` : D[id].d ? `<span class="sn">${D[id].d}${D[id].m ? ' · ' + esc(D[id].m) : ''}</span>` : ''}</a>`).join('') + (shown.length > lim ? `<button class="more">더 보기 (${shown.length - lim}건 남음)</button>` : '') || '<p>결과가 없습니다.</p>';
+    const mb = doc.querySelector('.more'); if (mb) mb.onclick = () => { lim += 600; draw(); };
+    doc.querySelector('.cnt').textContent = shown.length + '건';
+    doc.querySelectorAll('.flt button').forEach(b => b.classList.toggle('on', b.dataset.f === cur));
+  };
+  doc.innerHTML = `<div class="crumb">${esc(opts.crumb || '분류')}</div><h1 class="ti">${esc(title)}</h1>
+    <div class="tools"><span class="cnt"></span></div>
+    ${fl.length ? `<div class="flt"><button data-f="">전체</button>${fl.map(f => `<button data-f="${esc(f)}">${esc(f.split('/').pop())} ${CATS[f].filter(x => items.includes(x)).length}</button>`).join('')}</div>` : ''}
+    ${opts.head || ''}<div class="list"></div>`;
+  doc.querySelectorAll('.flt button').forEach(b => b.onclick = () => { cur = b.dataset.f; lim = 300; draw(); });
+  draw();
+  document.title = title + ' - 민사 판례공보 위키';
+}
+function renderCat(name) {
+  let items = CATS[name] || [];
+  const opts = {crumb: '분류'};
+  if (name === '법리') { opts.filters = Object.keys(CATS).filter(c => c.startsWith('법리/')).sort(); items = items.slice().sort((a, b) => D[a].t.localeCompare(D[b].t, 'ko')); }
+  else if (name === '조문') { opts.filters = Object.keys(CATS).filter(c => c.startsWith('조문/')).sort((a, b) => CATS[b].length - CATS[a].length).slice(0, 14); items = items.slice().sort((a, b) => D[a].k.localeCompare(D[b].k, 'ko', {numeric: true})); }
+  else { items = sortIds(items); if (name === '판례/본 수집') opts.filters = ['판례/전원합의체', '판례/공보 미수록'].filter(c => CATS[c]); }
+  const sub = Object.keys(CATS).filter(c => c.startsWith(name + '/') && !(opts.filters || []).includes(c));
+  if (sub.length && !name.includes('/') && name !== '법리' && name !== '조문') opts.head = `<div class="cats"><b>하위 분류</b>${sub.map(catLink).join('')}</div>`;
+  renderList('분류: ' + name, items, opts);
+}
+
+/* 검색 */
+let FULL;
+const loadAll = async () => { const n = document.querySelectorAll('script[id^="b"]').length, o = Object.create(null); for (let i = 0; i < n; i++) Object.assign(o, await shard(i)); return o; };
+const plain = s => s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[\^[^\]]*\]:?|[#*>|`]+|-{3,}/g, ' ').replace(/\s+/g, ' ');
+const norm = s => s.toLowerCase().replace(/\s+/g, '');
+function titleHits(q, n) {
+  const nq = norm(q); if (!nq) return [];
+  const out = [];
+  for (const id of ids) {
+    const p = D[id], t = norm(p.t), k = norm(p.k.split('/').pop());
+    let s = -1;
+    if (t === nq || k === nq) s = 0; else if (t.startsWith(nq) || k.startsWith(nq)) s = 1; else if (t.includes(nq)) s = 2;
+    else if ((p.a || []).some(a => norm(a).includes(nq))) s = 3;
+    if (s >= 0) out.push([s + (p.s ? 1.5 : 0) + (p.y === '조문' ? .5 : 0), id]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || D[a[1]].t.length - D[b[1]].t.length).slice(0, n).map(x => x[1]);
+}
+let lastQ = '';
+async function renderSearch(q) {
+  lastQ = q;
+  if (!FULL) { doc.innerHTML = '<p class="load">전체 문서를 불러오는 중입니다.</p>'; FULL = await loadAll(); }
+  if (location.hash !== '#search' || lastQ !== q) return;
+  const words = q.trim().split(/\s+/).filter(Boolean);
+  const res = [];
+  if (words.length) for (const id of ids) {
+    if (D[id].y === '문서' || D[id].y === '규약') continue;
+    const t = FULL[id], ti = D[id].t;
+    if (words.every(w => t.includes(w) || ti.includes(w))) {
+      const i = Math.max(0, t.indexOf(words[0]));
+      res.push([(D[id].t.includes(words[0]) ? 0 : 1) + (D[id].s ? 2 : 0) + (D[id].y === '조문' ? 1 : 0), id, i]);
+    }
+  }
+  res.sort((a, b) => a[0] - b[0]);
+  const hit = new Map(res.map(r => [r[1], r[2]]));
+  const re = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const exact = titleHits(q, 1)[0];
+  renderList(`'${q}' 검색 결과`, res.map(r => r[1]), {
+    crumb: '전체 문서 검색',
+    filters: ['판례', '법리', '조문', '공보'].filter(c => res.some(r => D[r[1]].c.includes(c))),
+    head: exact && norm(D[exact].t) === norm(q) ? `<p>정확히 일치하는 문서: <a href="${url(exact)}">${esc(D[exact].t)}</a></p>` : '',
+    snip: id => { const s0 = Math.max(0, hit.get(id) - 200), t = plain(FULL[id].slice(s0, s0 + 600)), i = Math.max(0, t.indexOf(words[0]) - 50); return esc(t.slice(i, i + 150)).replace(re, m => `<mark>${m}</mark>`); }
+  });
+}
+
+/* 자동완성 */
+const qi = $('#q'), sug = $('#sug');
+let sel = -1;
+qi.addEventListener('input', () => {
+  const hits = titleHits(qi.value, 8); sel = -1;
+  sug.innerHTML = hits.map(id => `<a href="${url(id)}"><span class="ty">${D[id].y}</span><span>${esc(D[id].t)}</span>${D[id].y === '법리' && D[id].a.length ? `<span class="al">${esc(D[id].a.join(', '))}</span>` : ''}</a>`).join('');
+  sug.style.display = hits.length ? 'block' : 'none';
+});
+qi.addEventListener('keydown', e => {
+  const as = [...sug.querySelectorAll('a')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length; as.forEach((a, i) => a.classList.toggle('on', i === sel)); }
+  if (e.key === 'Escape') sug.style.display = 'none';
+});
+$('#sf').addEventListener('submit', e => {
+  e.preventDefault();
+  const as = [...sug.querySelectorAll('a')];
+  sug.style.display = 'none';
+  if (sel >= 0 && as[sel]) { location.hash = as[sel].getAttribute('href'); return; }
+  const q = qi.value.trim(); if (!q) return;
+  if (location.hash === '#search') renderSearch(q); else { lastQ = q; location.hash = 'search'; }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.sbox')) sug.style.display = 'none'; });
+sug.addEventListener('click', () => { sug.style.display = 'none'; qi.blur(); });
+
+/* 본문 안 클릭: 각주, 절 링크, 도구 */
+doc.addEventListener('click', e => {
+  const a = e.target.closest('a,button'); if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (href.startsWith('#fn') || a.hasAttribute('data-sec')) {
+    e.preventDefault();
+    const t = document.getElementById(decodeURIComponent(href.slice(1)));
+    if (t) { if (t.classList.contains('hid')) { let h = t.previousElementSibling; while (h && !/^H[23]$/.test(h.tagName)) h = h.previousElementSibling; } t.scrollIntoView({block: 'center'}); t.classList.add('hl'); setTimeout(() => t.classList.remove('hl'), 1600); }
+  } else if (a.dataset.act === 'back') { e.preventDefault(); $('#bl')?.scrollIntoView(); }
+  else if (a.dataset.act === 'print') print();
+  else if (a.dataset.act === 'foldall') { const hs = [...doc.querySelectorAll('.body > h2')]; const close = !hs.some(h => h.classList.contains('fold')); hs.forEach(h => fold(h, close)); }
+});
+/* 각주 미리보기 */
+const tip = $('#tip');
+doc.addEventListener('mouseover', e => {
+  const a = e.target.closest('a.footnote-ref, sup[id^="fnref"] a'); if (!a) return;
+  const li = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if (!li) return;
+  tip.innerHTML = li.innerHTML.replace(/<a class="footnote-backref"[^>]*>.*?<\/a>/g, '');
+  const r = a.getBoundingClientRect();
+  tip.style.display = 'block';
+  tip.style.left = Math.min(r.left, innerWidth - tip.offsetWidth - 10) + 'px';
+  tip.style.top = (r.bottom + 6 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 6 : r.bottom + 6) + 'px';
+});
+doc.addEventListener('mouseout', e => { if (e.target.closest('a.footnote-ref, sup[id^="fnref"] a')) tip.style.display = 'none'; });
+
+/* 라우팅 */
+const POOL = ids.filter(id => !D[id].s && (D[id].y === '판례' || D[id].y === '법리'));
+const hashOf = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+const cur = () => { const h = hashOf(); return D[h] ? h : HOME; };
+async function route() {
+  const h = hashOf();
+  tip.style.display = 'none';
+  if (h === 'random') { location.replace(url(POOL[Math.floor(Math.random() * POOL.length)])); return; }
+  scrollTo(0, 0);
+  if (h === 'search') await renderSearch(lastQ || qi.value);
+  else if (SPECIAL[h]) renderCat(SPECIAL[h]);
+  else if (CAT_BY[h]) renderCat(CAT_BY[h]);
+  else await renderPage(D[h] ? h : HOME);
+}
+addEventListener('hashchange', route);
+renderSide();
+route();
+})();
+</script>
+</body>
+</html>
