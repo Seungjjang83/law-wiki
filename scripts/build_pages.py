@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import unreported as U  # noqa: E402  공보 미수록 판례(raw/git)
 
 RAW = ROOT / "raw" / "api"
 WIKI = ROOT / "wiki"
@@ -352,6 +353,7 @@ LAW_ABBR = {
     "국민건강보험 요양급여의 기준에 관한 규칙": "요양급여규칙",
     "노동조합 및 노동관계조정법": "노동조합법",
     "최저임금법": "최저임금법", "최저임금법 시행령": "최저임금법 시행령", "최저임금법 시행규칙": "최저임금법 시행규칙",
+    "소속촉진 등에 관한 특례법": "소송촉진법",   # raw/git/609451 참조조문 원문의 오기(원문은 그대로 둔다)
     "신탁법": "신탁법", "파견근로자 보호 등에 관한 법률": "파견법", "소송촉진 등에 관한 특례법": "소송촉진법",
     "회사정리법": "회사정리법",
     "가등기담보 등에 관한 법률": "가등기담보법", "부동산 실권리자명의 등기에 관한 법률": "부동산실명법",
@@ -383,6 +385,16 @@ for ov in OVERRIDES:     # 판례 변경 등으로 기존 법리의 특정 키�
     for k, rep in ov.items():
         DOCTRINES[k].update(rep)
 CHANGED_BY = {old: new for new, c in CASES.items() for old in c.get("변경", [])}
+
+
+# 공보 미수록 판례. 공보 수록분으로 정리되었거나 공보 목록(ISSUES)에 오른 사건은 제외한다(공보 수록분 우선).
+UNREPORTED = {no: c for no, c in U.sources().items() if no not in CASES and no not in CASE_ISSUE and no != "2023다311160"}
+CASES.update({no: U.case(c) for no, c in UNREPORTED.items()})
+DOCTRINES_BY_CASE = defaultdict(list)     # 판례 → 그 판례를 현재 법리의 근거로 쓰는 법리
+for _dn, _D in DOCTRINES.items():
+    for _s in _D["현재"]:
+        if _dn not in DOCTRINES_BY_CASE[_s[1]]:
+            DOCTRINES_BY_CASE[_s[1]].append(_dn)
 
 
 def clean(s, split_slash=False):
@@ -420,6 +432,10 @@ def load():
         d["전원합의체"] = "대법원장" in body[-400:] or "전원합의체" in d["판결유형"]
         d["판결유형"] = d["판결유형"].replace("전원합의체", "").strip()   # API가 '전원합의체 판결'로 줄 때가 있다
         out[main] = d
+    taken = set(out) | {x for d in out.values() for x in d["merged"]}
+    for no, c in UNREPORTED.items():
+        if no not in taken:
+            out[no] = U.record(c)
     return out
 
 
@@ -514,6 +530,9 @@ def fm(d):
     return "\n".join(lines)
 
 
+GONGBO_CITED = {}      # 공보 목록(민사)에 없는 사건인데 다른 판결의 참조판례 원문이 공보 권·면을 적은 경우
+
+
 def gongbo_str(no):
     if no in CASE_ISSUE:
         iss, page = CASE_ISSUE[no]
@@ -528,8 +547,9 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
     enbanc = d["전원합의체"] or c.get("재판부") == "전원합의체"
     doctrines = []
     for _, _, _, dn in c["쟁점"]:
-        if dn not in doctrines:
+        if dn and dn not in doctrines:
             doctrines.append(dn)
+    un = c.get("미수록", False)
     arts = []
     for lst in arts_by_item.values():
         for a in lst:
@@ -547,11 +567,12 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         "type": "판례", "사건번호": no, "병합사건": d["merged"],
         "사건명": d["사건명"].split("[")[0], "법원": d["법원명"], "선고일자": iso(d["선고일자"]),
         "판결유형": d["판결유형"], "재판부": "전원합의체" if enbanc else "부", "사건종류": d["사건종류명"],
-        "결론": concl, "공보": f"{g}          # 판례공보 제{iss}호({ISSUES[iss]['date']})",
+        "결론": concl, "공보": (f"{GONGBO_CITED[no]}          # 권·면은 다른 판결의 참조판례 표기. " if no in GONGBO_CITED else "미수록          # ") + UNREPORTED_NOTE if un else f"{g}          # 판례공보 제{iss}호({ISSUES[iss]['date']})",
         "판례정보일련번호": d["seq"], "status": "변경됨" if CHANGED_BY.get(no) else "유효",
         "변경판례": f"[[{CHANGED_BY[no]}]]" if CHANGED_BY.get(no) else "", "변경한판례": [f"[[{x}]]" for x in changed],
         "stub": "false", "법리": [f"[[{x}]]" for x in doctrines], "참조조문": [lk(x) for x in arts],
-        "source": d["src"], "ingested": TODAY,
+        "source": d["src"], "ingested": "2027-01-01" if un else TODAY,
+        **({"작성상태": c["작성상태"], "초안모델": c["모델"]} if un else {}),
     })
     name = d["사건명"].split("[")[0]
     extra = d["사건명"][len(name):]
@@ -561,7 +582,7 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
     merged_txt = f" (병합: {', '.join(d['merged'])})" if d["merged"] else ""
     eb = " 전원합의체" if enbanc else ""
     sungo = "선고" if d["판결유형"] == "판결" else "자"
-    out += [f"> 대법원 {iso(d['선고일자'])} {sungo} {no}{merged_txt}{eb} {d['판결유형']} · {g} (판례공보 제{iss}호)",
+    out += [f"> 대법원 {iso(d['선고일자'])} {sungo} {no}{merged_txt}{eb} {d['판결유형']} · " + ((GONGBO_CITED.get(no) or "판례공보 미수록") if un else f"{g} (판례공보 제{iss}호)"),
             f"> 결론: {concl} · 상태: {'변경됨' if CHANGED_BY.get(no) else '유효'}"]
     if CHANGED_BY.get(no):
         out.append(f"> **변경됨**: [[{CHANGED_BY[no]}]]이(가) 이 판례를 '그 견해와 배치되는 범위에서' 변경했다. 현재 법리의 근거로 인용하지 않는다.")
@@ -569,16 +590,33 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         out.append("> 파기환송된 부분은 원심법원에 다시 계속 중이므로 사건이 종국된 것이 아니다.")
     if changed:
         out.append(f"> **판례 변경**: 이 판결은 종전 판례 {len(changed)}건을 변경했다. 아래 '판례 변경' 참조.")
+    if un:
+        out += ["", "> [!warning] " + ("공보 민사 목록 밖" if no in GONGBO_CITED else "판례공보 미수록") + " · " + ("AI 초안(사람 검토 전)" if c["모델"] else "AI 정리 미작성")]
+        if c["모델"]:
+            out.append(f"> 한 줄 요약·사안의 개요·쟁점과 판단·원심과의 관계는 {c['모델']}이(가) 쓴 초안이다. 숫자·조문·사건번호·근거 인용구만 원문과 자동 대조했다. 사실관계를 잘못 읽은 부분은 자동 대조로 걸러지지 않으므로 인용 전에 판결문 전문을 확인한다.")
+            out += [f"> 확인 필요: {x}" for x in c["문제"]]
+        else:
+            out.append("> 판시사항·참조조문·참조판례 원문만 옮겼다.")
+        out.append(f"> 판결문 전문: {d['url']}")
+        old = [x for x in cites if x in CHANGED_BY]
+        if old:
+            out.append("> 참조판례 가운데 이후 변경된 판례가 있다: " + ", ".join(f"[[{x}]](→ [[{CHANGED_BY[x]}]])" for x in old))
     out += ["", "## 한 줄 요약", c["요약"], "", "---", "",
             "## 판시사항", "", clean(d["판시사항"]), "",
-            "## 판결요지", "", clean(d["판결요지"]), "",
+            "## 판결요지", "", clean(d["판결요지"]) or "(없음)", "",
             "## 참조조문", "", clean(d["참조조문"], True) or "(없음)", "",
             f"**링크:** {link_list(arts)}" if arts else "**링크:** 없음", "",
             "## 참조판례", "", clean(d["참조판례"], True) or "(없음)", "",
             f"**링크:** {link_list(cites)}" if cites else "**링크:** 없음", "",
             "---", "", "## 사안의 개요", c["개요"], "", "## 쟁점과 판단", ""]
-    for item, q, a, dn in c["쟁점"]:
-        out += [f"### 쟁점 {item}", f"- **쟁점**: {q}", f"- **판단**: {a}", f"- **법리 페이지**: [[{dn}]]", ""]
+    for i, (item, q, a, dn) in enumerate(c["쟁점"]):
+        out += [f"### 쟁점 {item}", f"- **쟁점**: {q}", f"- **판단**: {a}"]
+        out += [f"- **근거 원문**: “{c['근거'][i]}”", ""] if un else [f"- **법리 페이지**: [[{dn}]]", ""]
+    if un:
+        if not c["쟁점"]:
+            out += ["미작성", ""]
+        rel = list(dict.fromkeys(dn for x in cites for dn in DOCTRINES_BY_CASE.get(x, [])))[:8]
+        out += ["**참조판례로 이어지는 법리(자동 연결, 미검토):** " + (" · ".join(f"[[{x}]]" for x in rel) or "없음"), ""]
     out += ["## 원심과의 관계", f"- 원심: {d['원심'] or '없음'}", f"- {c['원심']}", "", "## 판례 변경"]
     if changed:
         out += [c.get("변경설명", ""), "", "| 변경된 판례 | 상태 |", "|---|---|"]
@@ -594,6 +632,28 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
     out += [f"| {a} | [[{b}]] | 판시 {k or '(번호 없음)'}의 참조판례 |" for a, b, k in sorted(referrers)]
     out.append("")
     (WIKI / "판례" / f"{no}.md").write_text("\n".join(out), encoding="utf-8")
+
+
+# ---------- 공보 미수록 목록 ----------
+UNREPORTED_NOTE = f"수집한 공보(제{min(map(int, ISSUES))}~{max(map(int, ISSUES))}호) 민사 목록에 없음"
+
+
+def build_unreported(data):
+    by = defaultdict(list)
+    for no, d in data.items():
+        if d.get("미수록"):
+            by[d["선고일자"][:4]].append((iso(d["선고일자"]), no, d))
+    for p in (WIKI / "공보").glob("미수록_*.md"):
+        p.unlink()
+    for y, rows in sorted(by.items()):
+        n = sum(bool(CASES[no]["모델"]) for _, no, _ in rows)
+        head = fm({"type": "공보", "공보": "미수록", "호": "", "발행일": "", "민사판례수": len(rows), "수집완료": len(rows), "최종갱신": "2027-01-01"})
+        out = [head, "", f"# 판례공보 미수록 민사 판례 ({y}년 선고)", "",
+               f"> {UNREPORTED_NOTE}. 원자료는 `raw/git/`. AI 초안 {n}건, 미작성 {len(rows) - n}건.", "",
+               "| 선고일자 | 사건번호 | 사건명 | 결론 | 작성상태 | 한 줄 요약 |", "|---|---|---|---|---|---|"]
+        out += [f"| {a} | [[{no}]] | {d['사건명'].split('[')[0]} | {CASES[no]['결론']} | {CASES[no]['작성상태']} | "
+                f"{CASES[no]['요약'].replace('|', '/') if CASES[no]['모델'] else ''} |" for a, no, d in sorted(rows, key=lambda r: r[:2])]
+        (WIKI / "공보" / f"미수록_{y}년.md").write_text("\n".join(out + [""]), encoding="utf-8")
 
 
 # ---------- 스텁 ----------
@@ -782,10 +842,12 @@ def build_index():
         n = len(v["items"])
         done = sum((WIKI / "판례" / f"{no}.md").exists() for no, _ in v["items"])
         iss_rows.append(f"| [[{issue_page(iss)}]] | {iss} | {n} | {done} |")
+    un = [no for no in UNREPORTED if CASES[no].get("미수록")]
+    n_un, n_dr = len(un), sum(bool(CASES[no]["모델"]) for no in un)
     out = ["---", "type: index", f"최종갱신: {TODAY}", "---", "", "# 대법원 판례 LLM Wiki — 목차", "",
-           f"> 범위: {min(v['date'][:4] for v in ISSUES.values())}~{max(v['date'][:4] for v in ISSUES.values())}년 판례공보 수록 민사 판례(수집한 호: {len(ISSUES)}개)", "> 규약: [[CLAUDE]]", "",
+           f"> 범위: {min(v['date'][:4] for v in ISSUES.values())}~{max(v['date'][:4] for v in ISSUES.values())}년 판례공보 수록 민사 판례(수집한 호: {len(ISSUES)}개) + 공보 미수록 민사 판례(raw/git)", "> 규약: [[CLAUDE]]", "",
            "## 통계", "", "| 항목 | 수 |", "|---|---|",
-           f"| 판례(본 수집) | {full} |", f"| 판례(스텁) | {len(pages) - full} |",
+           f"| 판례(본 수집) | {full} |", f"| └ 공보 미수록 | {n_un} (AI 초안 {n_dr}) |", f"| 판례(스텁) | {len(pages) - full} |",
            f"| 법리 | {sum(len(v) for v in by.values())} |", f"| 조문 | {arts} |",
            f"| 변경된 판례 | {changed} |", f"| 수집 완료 공보 호 | {len(ISSUES)} |", "", "## 법리 목록"]
     for f in fields:
@@ -793,6 +855,7 @@ def build_index():
     out += ["", "## 판례 변경 목록", "<!-- 질의 응답 시 우선 확인 -->", "",
             "| 변경 판례 | 변경된 판례 | 법리 |", "|---|---|---|", *chg_rows, "",
             "## 공보 호별 목록", "", "| 공보 | 호 | 민사 판례 수 | 수집 완료 |", "|---|---|---|---|", *iss_rows, "",
+            "### 공보 미수록", "", *[f"- [[{p.stem}]] (판례 {fmv(p.read_text(encoding='utf-8'), '민사판례수')}건)" for p in sorted((WIKI / "공보").glob("미수록_*.md"))], "",
             "## 조문 색인", "<!-- 해석 판례가 2건 이상인 조문만 올린다. -->", *(multi or ["해당 없음"]), ""]
     (WIKI / "index.md").write_text("\n".join(out), encoding="utf-8")
 
@@ -807,10 +870,12 @@ def main():
     for no, d in data.items():
         for k, v in split_items(d["참조판례"]).items():
             for x in parse_cites(v):
+                if x["gongbo"] and x["no"] in UNREPORTED:
+                    GONGBO_CITED[x["no"]] = x["gongbo"]
                 if x["no"] in in_wiki:
                     referrers[x["no"]].add((iso(d["선고일자"]), no, k))
     for no, d in data.items():
-        item_map = EXTRA_311160 if no == "2023다311160" else {i: dn for i, _, _, dn in CASES[no]["쟁점"]}
+        item_map = EXTRA_311160 if no == "2023다311160" else {i: dn or "" for i, _, _, dn in CASES[no]["쟁점"]}
         arts_by_item = {k: parse_articles(v) for k, v in split_items(d["참조조문"]).items()}
         cites_by_item = {k: parse_cites(v) for k, v in split_items(d["참조판례"]).items()}
         for k, lst in arts_by_item.items():
@@ -831,6 +896,7 @@ def main():
     made = build_stubs(stub_refs)
     build_doctrines(data)
     build_gongbo(data)
+    build_unreported(data)
     build_index()
     print("판례", len(data), "스텁 신규", len(made), "조문", len(art_rows), "법리", len(DOCTRINES))
 

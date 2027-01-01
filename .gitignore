@@ -3,3 +3,6 @@
 .trash/
 __pycache__/
 *.zip
+drafts/점검표.md
+drafts/미리보기.md
+drafts/*.tmp
