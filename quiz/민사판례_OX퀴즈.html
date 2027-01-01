@@ -1,28 +1,65 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>민사판례 O/X</title>
-<meta name="claude:search" content="대법원 민사 판례로 만든 O/X 퀴즈. 판시사항을 읽고 O 또는 X를 고르면 정답과 판결요지를 보여 준다. 법리 카드와 판례 변경 문제도 있고, 분야·연도·검색어로 범위를 고르고 틀린 문제만 다시 풀 수 있다. 흰 바탕에 파란 O와 빨간 X가 화면을 채운다. 판례 퀴즈, 플래시카드.">
+<meta name="claude:search" content="대법원 민사 판례로 만든 O/X 퀴즈. 판시사항을 읽고 O 또는 X를 고르면 정답과 판결요지를 보여 준다. 법리 카드와 판례 변경 문제도 있고, 분야·연도·검색어로 범위를 고르고 틀린 문제만 다시 풀 수 있다. 쪽빛 책상 위에 놓인 흰 판결문 종이에 명조체로 문제가 적혀 있고, 답하면 붉은 도장이 찍힌다. 판례 퀴즈, 플래시카드.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f2f2f0);--dim:light-dark(#5b5b5b,#a9a9a6);--line:light-dark(#dcdcdc,#35373b);--soft:light-dark(#f3f3f1,#1d1f22);--o:#1450f0;--x:#e3261b;--ot:light-dark(#1450f0,#8fb0ff);--xt:light-dark(#c91d13,#ff9a91)}
+:root{color-scheme:light dark;--desk:light-dark(#174a7c,#0a1a2b);--desk2:light-dark(#123c66,#0e2338);--on:#fff;--on2:light-dark(#c9dbec,#9fb5ca);--hair:light-dark(#ffffff47,#ffffff2b);--bg:light-dark(#fff,#15273a);--ink:light-dark(#15202b,#eef3f8);--dim:light-dark(#566472,#a5b5c5);--line:light-dark(#d3dce4,#33495f);--soft:light-dark(#eef3f7,#1c3248);--o:light-dark(#174a7c,#8fc1f2);--x:light-dark(#c92f1c,#ff8d7c);--seal:light-dark(#c92f1c,#d8432f);--in:light-dark(#fff,#0a1a2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,#q,#two button,.seal{font-family:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:700}
 button,select,input{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--ot);outline-offset:2px}
-.w{max-width:940px;margin:auto;padding-inline:max(16px,4vw)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}header :focus-visible,#det :focus-visible,footer :focus-visible{outline-color:#fff}
+.w{max-width:920px;margin:auto;padding-inline:max(20px,4vw)}[hidden]{display:none!important}
+
+header .w{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;padding-block:26px 10px;color:var(--on)}
+h1{font-size:clamp(28px,4vw,36px);margin:0;line-height:1.2;letter-spacing:-.02em}
+nav{display:flex;gap:22px}nav button{border:0;background:none;min-height:44px;padding:0;color:var(--on2);box-shadow:inset 0 -1px transparent}
+nav button[aria-pressed=true]{color:var(--on);font-weight:600;box-shadow:inset 0 -2px var(--on)}nav button:hover{color:var(--on)}
+
+#det{color:var(--on)}#det summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--on2);list-style:none}#det summary::-webkit-details-marker{display:none}
+#det summary::after{content:'';width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:10px}#det[open] summary::after{transform:translateY(2px) rotate(225deg)}
+#set .w{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:10px 18px;padding-block:8px 26px;align-items:end}
+#set label{font-size:13px;color:var(--on2);display:grid}
+#set select,#set input{width:100%;height:44px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:transparent;color:var(--on);padding:0}#set option{color:#15202b;background:#fff}#set input::placeholder{color:var(--on2);opacity:.75}
+#set select:hover,#set input:hover{border-color:#fff}
+#set .go{background:#fff;color:#123c66}
+@media(min-width:760px){#det summary{display:none}}
+@media(max-width:759px){#set .w{grid-template-columns:1fr 1fr}#set label:nth-of-type(5){grid-column:1/-1}#set .go{grid-column:1/-1;margin-top:6px}}
+.go,.sub{min-height:48px;border-radius:3px;padding:0 20px;font-weight:600}.go{border:0;background:var(--ink);color:var(--bg)}.sub{border:1px solid var(--line);background:transparent}
+.go:hover{filter:brightness(1.12)}.sub:hover{border-color:currentColor}
+
+.sheet{max-width:920px;margin:0 auto;background:var(--bg);padding:28px clamp(20px,5vw,56px) 36px;position:relative;overflow-x:clip;box-shadow:0 14px 0 -6px var(--desk2)}
+#bar{display:flex;gap:2px;height:6px;align-items:end}#bar:empty{display:none}#bar i{flex:1;height:100%;background:var(--soft)}#bar i.ok{background:var(--o)}#bar i.no{background:var(--x);height:50%}#bar i.now{background:var(--dim)}
+#meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--dim);padding-top:10px;min-height:54px;font-variant-numeric:tabular-nums}
+#meta:has(#pos:empty){display:none}
+#star{border:0;background:none;min-height:44px;padding:0;color:var(--dim);display:flex;align-items:center;gap:8px;flex:none}#star::before{content:'';width:12px;height:17px;background:var(--line);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}#star:hover{color:var(--ink)}#star[aria-pressed=true]{color:var(--ink);font-weight:600}#star[aria-pressed=true]::before{background:var(--seal)}
+#q{font-size:clamp(20px,2.7vw,26px);line-height:1.65;letter-spacing:-.01em;margin:10px 0 26px;min-height:5em;display:flex;align-items:center;text-wrap:pretty}
+#pad{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:3px}
+#pad button{border:0;background:none;height:clamp(76px,12vh,104px);display:grid;place-items:center;transition:background .15s,color .15s,opacity .15s}
+#pad .o{color:var(--o)}#pad .x{color:var(--x);border-inline-start:1px solid var(--line)}#pad svg{height:50%;aspect-ratio:1}
+@media(hover:hover){#pad:not(.done) .o:hover{background:var(--o);color:var(--in)}#pad:not(.done) .x:hover{background:var(--x);color:var(--in)}}
+#pad:not(.done) .o:active,#pad.done .o.right{background:var(--o);color:var(--in)}#pad:not(.done) .x:active,#pad.done .x.right{background:var(--x);color:var(--in)}
+#pad.done button{height:56px;cursor:default}#pad.done button:not(.right){opacity:.3}
+#two{display:grid;gap:12px}#two p{margin:0}#two button{text-align:start;border:1px solid var(--line);border-radius:3px;background:none;padding:18px 20px;line-height:1.7;font-weight:400;font-size:17px}
+#two button:not(:disabled):hover{border-color:var(--o);background:var(--soft)}#two .right{border-color:var(--o);box-shadow:inset 0 0 0 1px var(--o);color:var(--ink)}#two .wrong{border-color:var(--x);color:var(--dim)}
+#two button:disabled{cursor:default}#flip{width:100%}
+
+#act{position:sticky;bottom:0;z-index:1;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;padding-block:14px}#act button{flex:1}
+#ans{padding-top:22px;position:relative}#ans h2{font-size:clamp(24px,3.4vw,30px);line-height:1.35;margin:0 0 6px}#ans h2.ok{color:var(--o)}#ans h2.no{color:var(--x)}
+#ans h3{font-size:16px;margin:26px 0 6px;padding-top:18px;border-top:1px solid var(--line)}#ans p{margin:0 0 10px;max-width:42em}.pre{white-space:pre-line}.note{font-size:15px;color:var(--dim)}
+#ans a{color:var(--o);text-underline-offset:3px}
+.seal{float:inline-end;width:84px;height:84px;margin:2px 4px 14px 22px;background:var(--seal);color:#fff;padding:5px;transform:rotate(-5deg);clip-path:polygon(1% 2%,24% 0,50% 1%,76% 0,99% 1%,100% 30%,99% 55%,100% 82%,98% 100%,70% 99%,41% 100%,18% 99%,1% 100%,0 70%,1% 44%,0 20%);animation:st .26s cubic-bezier(.2,.9,.3,1)}
+.seal span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px solid #fff;writing-mode:vertical-rl;text-orientation:upright;font-size:29px;line-height:1;letter-spacing:.02em}
+@keyframes st{from{transform:rotate(-11deg) scale(1.7);opacity:0}}
+@media(max-width:480px){.seal{width:70px;height:70px;margin-inline-start:14px}.seal span{font-size:23px}}
+
+#end{padding-top:34px}#end h2{font-size:clamp(32px,6vw,48px);line-height:1.25;letter-spacing:-.02em;margin:0 0 22px}#end h3{font-size:17px;margin:34px 0 0}.act{display:flex;flex-wrap:wrap;gap:10px}
+#end ol{padding:0;margin:8px 0 0;list-style:none;counter-reset:n}#end li{padding:14px 0;border-bottom:1px solid var(--line)}#end li strong{color:var(--dim);font-weight:600;white-space:nowrap;margin-inline-start:6px}
+footer{color:var(--on2);font-size:15px}footer .w{padding-block:44px 56px}footer h2{font-size:22px;margin:0 0 14px;color:var(--on)}footer p{max-width:46em}footer .note{color:var(--on2)}footer .sub{border-color:var(--hair);color:var(--on)}
+#stat{margin-bottom:26px}.row{display:grid;grid-template-columns:6.5em 1fr 7em;gap:14px;align-items:center;margin:7px 0;color:var(--on)}.row b{height:6px;background:var(--hair);display:block}.row b i{display:block;height:100%;background:#fff}.row span:last-child{text-align:end;font-variant-numeric:tabular-nums;color:var(--on2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
-h1{font-size:24px;font-weight:900;margin:0;line-height:1.1}
-nav{display:flex;gap:4px}nav button{border:0;background:none;min-height:44px;padding:0 12px;border-bottom:3px solid transparent;color:var(--dim)}
-nav button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
-#det{background:var(--soft)}#det summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:16px}#det summary::after{content:'펼치기';margin-inline-start:auto;color:var(--dim);font-size:14px}#det[open] summary::after{content:'접기'}@media(min-width:760px){#det summary{display:none}}#set{background:var(--soft)}#set .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;padding-block:12px;align-items:end}
-#set label{font-size:14px;color:var(--dim);display:grid;gap:2px}
-#set select,#set input{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 10px}
-.go{min-height:44px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 18px}
-.sub{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 16px}
-</style>
 <header><div class="w"><h1>민사판례 O/X</h1><nav id="tabs"><button data-t="ox" aria-pressed="true">O/X</button><button data-t="card" aria-pressed="false">법리 카드</button><button data-t="chg" aria-pressed="false">판례 변경</button></nav></div></header>
 <details id="det"><summary class="w">문제 범위 고르기</summary><form id="set"><div class="w">
 <label>분야<select id="f"></select></label>
@@ -31,31 +68,10 @@ nav button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(
 <label>문제 수<select id="n"><option>10</option><option>20</option><option>50</option></select></label>
 <label>검색어<input id="k" placeholder="예: 임대차" autocomplete="off"></label>
 <button class="go">새로 풀기</button></div></form></details>
-<style>
-#bar{display:flex;gap:3px;padding-top:22px}#bar i{flex:1;height:8px;background:var(--line)}#bar i.ok{background:var(--o)}#bar i.no{background:var(--x)}#bar i.now{background:var(--ink)}
-#meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--dim);margin-top:6px}
-#star{border:0;background:none;min-height:44px;padding:0 4px;color:var(--dim)}#star[aria-pressed=true]{color:var(--ink);font-weight:600}
-#q{font-size:clamp(20px,2.7vw,26px);line-height:1.55;font-weight:600;margin:8px 0 18px;min-height:4.7em;display:flex;align-items:center}
-#pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:940px;margin:auto;padding-inline:max(16px,4vw)}
-#pad button{border:0;color:#fff;height:clamp(64px,11vh,96px);border-radius:8px;display:grid;place-items:center;position:relative;transition:opacity .15s}
-#pad .o{background:var(--o)}#pad .x{background:var(--x)}#pad svg{height:52%;aspect-ratio:1}
-#pad.done button{height:56px;cursor:default}#pad.done button:not(.right){opacity:.22}
-#two{display:grid;gap:12px}#two button{text-align:start;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:16px 18px;line-height:1.6}
-#two button:not(:disabled):hover{border-color:var(--ink)}#two .right{border-color:var(--o)}#two .wrong{border-color:var(--x);color:var(--dim)}
-</style>
-<main style="padding-bottom:28px"><div class="w"><div id="bar" aria-hidden="true"></div><div id="meta"><span id="pos">문제를 불러오는 중…</span><button id="star" aria-pressed="false" hidden>표시하기</button></div><p id="q">대법원 판시사항으로 만든 문제입니다.</p><div id="two" hidden></div><button class="go" id="flip" hidden>답 보기</button></div>
-<div id="pad"><button class="o" aria-label="O, 그렇다"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="17"/></svg></button><button class="x" aria-label="X, 아니다"><svg viewBox="0 0 100 100"><path d="M17 17 83 83M83 17 17 83" stroke="currentColor" stroke-width="18"/></svg></button></div>
-<style>
-#ans{padding-block:8px 40px}#ans h2{font-size:22px;margin:0 0 4px;font-weight:900}#ans h2.ok{color:var(--ot)}#ans h2.no{color:var(--xt)}
-#ans h3{font-size:16px;margin:20px 0 4px}#ans p{margin:0 0 10px;max-width:44em}.pre{white-space:pre-line}.note{font-size:15px;color:var(--dim)}
-#ans a{color:var(--ot)}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-#act{position:sticky;bottom:0;z-index:1;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;max-width:940px;margin:auto;padding:14px max(16px,4vw)}#act .go{flex:1;min-height:50px}#act .sub{flex:1;min-height:50px}#end{padding-block:30px 40px}#end h2{font-size:clamp(34px,6vw,50px);font-weight:900;line-height:1.1;margin:0 0 18px}
-#end ol{padding-inline-start:1.5em}#end li{margin-bottom:12px}
-footer{background:var(--soft);font-size:15px}footer .w{padding-block:26px 40px}footer h2{font-size:18px;margin:0 0 10px}
-.row{display:grid;grid-template-columns:8em 1fr 7.5em;gap:10px;align-items:center;margin:5px 0}.row b{height:12px;background:var(--x);display:block}.row b i{display:block;height:100%;background:var(--o)}.row span:last-child{text-align:end;font-variant-numeric:tabular-nums}
-</style>
+<main><div class="sheet"><div id="bar" aria-hidden="true"></div><div id="meta"><span id="pos">문제를 불러오는 중…</span><button id="star" aria-pressed="false" hidden>표시하기</button></div><p id="q">대법원 판시사항으로 만든 문제입니다.</p><div id="two" hidden></div><button class="go" id="flip" hidden>답 보기</button>
+<div id="pad"><button class="o" aria-label="O, 그렇다"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="12"/></svg></button><button class="x" aria-label="X, 아니다"><svg viewBox="0 0 100 100"><path d="M17 17 83 83M83 17 17 83" stroke="currentColor" stroke-width="13"/></svg></button></div>
 <div id="act" hidden></div>
-<section id="ans" class="w" aria-live="polite" hidden></section><section id="end" class="w" hidden></section></main>
+<section id="ans" aria-live="polite" hidden></section><section id="end" hidden></section></div></main>
 <footer><div class="w"><h2>누적 기록</h2><div id="stat"></div>
 <p>O/X의 정답은 대법원 판시사항의 (적극)·(소극) 표시를 그대로 옮긴 것입니다. ‘원칙적’ 표시가 있으면 예외가 있다는 뜻이고 해설에 적었습니다. 법리 카드와 판례 변경 문제는 위키의 AI 정리이므로 인용 전에 판결문을 확인하세요. 선고 후 법령이 개정된 경우 지금과 다를 수 있습니다.</p>
 <p class="note">키보드: O·X(또는 1·2), Enter 다음 문제. 기록은 이 브라우저에만 저장됩니다.</p><button class="sub" id="reset">기록 지우기</button></div></footer>
@@ -4937,22 +4953,23 @@ function start(list){for(const i of['f','y','r','n','k'])S.cfg[i]=$(i).value;S.c
 function bar(){$('bar').innerHTML=deck.map((_,i)=>`<i class="${i<log.length?(log[i]?'ok':'no'):i===p?'now':''}"></i>`).join('')}
 function star(){const on=!!S.star[deck[p].id];$('star').setAttribute('aria-pressed',on);$('star').textContent=on?'표시함':'표시하기'}
 function show(tot){const q=deck[p];done=false;act();bar();star();$('star').hidden=false;$('ans').hidden=true;$('q').hidden=false;
- $('pos').textContent=`${p+1} / ${deck.length} · ${q.f}`+(tot?` · 조건에 맞는 문제 ${tot.toLocaleString()}개`:'');
+ $('pos').textContent=`${p+1} / ${deck.length} · ${q.f}`+(tot?` · ${tot.toLocaleString()}문제에서`:'');
  $('q').textContent=q.q;$('pad').hidden=q.t!=='ox';$('pad').className='';for(const b of $('pad').children)b.classList.remove('right');
  $('two').hidden=q.t!=='chg';$('flip').hidden=q.t!=='card';
- if(q.t==='chg'){order=shuf([1,0]);$('two').innerHTML='<p class="note" style="margin:0">지금 유효한 판례의 태도는 어느 쪽인가요?</p>'+order.map(v=>`<button type="button" data-v="${v}">${esc(v?q.new:q.old)}</button>`).join('')}}
+ if(q.t==='chg'){order=shuf([1,0]);$('two').innerHTML='<p class="note">지금 유효한 판례의 태도는 어느 쪽인가요?</p>'+order.map(v=>`<button type="button" data-v="${v}">${esc(v?q.new:q.old)}</button>`).join('')}}
 function mark(ok){const q=deck[p],r=S.r[q.id]||[0,0,0];r[0]++;if(ok)r[1]++;r[2]=ok?1:0;S.r[q.id]=r;log.push(ok?1:0);save();bar();stat()}
-function head(ok,t){return `<h2 class="${ok?'ok':'no'}">${ok?'맞았습니다':'틀렸습니다'}</h2><p>${t}</p>`}
+const seal=s=>`<div class="seal" aria-hidden="true"><span>${s}</span></div>`;
+function head(ok,t,s){return seal(s)+`<h2 class="${ok?'ok':'no'}">${ok?'맞았습니다':'틀렸습니다'}</h2><p>${t}</p>`}
 const nextBtn=()=>`<button class="go" id="next">${p+1<deck.length?'다음 문제':'결과 보기'}</button>`;
 const act=h=>{$('act').innerHTML=h||'';$('act').hidden=!h};
 function src(q){return `<p class="note">대법원 ${esc(q.d)} ${/\d(마|그|모|스|으)\d/.test(q.c)?'자':'선고'} ${law(q.c,q.s)}${q.en?' 전원합의체':''}${q.n?' · '+esc(q.n):''}${q.l?'<br>법리: '+esc(q.l):''}</p>`}
 function reveal(h,b){done=true;act(b||nextBtn());$('ans').innerHTML=h;$('ans').hidden=false;const n=$('next');if(n)n.focus({preventScroll:true})}
 function ox(v){const q=deck[p];if(done||!q||q.t!=='ox')return;const ok=v===q.a;mark(ok);$('pad').className='done';$('pad').children[q.a?0:1].classList.add('right');
- reveal(head(ok,`정답은 <strong>${q.a?'O':'X'}</strong>입니다. 판시사항 표시: ${q.p?'원칙적 ':''}${q.a?'적극':'소극'}${q.p?' (예외가 있습니다)':''}`)+src(q)+(q.e?`<h3>판결요지</h3><p class="pre">${esc(q.e)}</p>`:q.ai?`<h3>대법원의 판단 (AI 정리, 검토 전)</h3><p>${esc(q.ai)}</p>`:''))}
+ reveal(head(ok,`정답은 <strong>${q.a?'O':'X'}</strong>입니다. 판시사항 표시: ${q.p?'원칙적 ':''}${q.a?'적극':'소극'}${q.p?' (예외가 있습니다)':''}`,q.a?'적극':'소극')+src(q)+(q.e?`<h3>판결요지</h3><p class="pre">${esc(q.e)}</p>`:q.ai?`<h3>대법원의 판단 (AI 정리, 검토 전)</h3><p>${esc(q.ai)}</p>`:''))}
 function chg(v,b){const q=deck[p];if(done)return;const ok=v===1;mark(ok);for(const e of $('two').querySelectorAll('button')){e.disabled=true;if(e.dataset.v==='1')e.classList.add('right');else if(e===b)e.classList.add('wrong')}
- reveal(head(ok,'이 판결로 종전 판례가 변경되었습니다.')+src(q)+`<h3>변경된 범위</h3><p>${esc(q.sc)}</p><p class="note">변경된 판례: ${esc(q.olds.join(', '))}</p>`)}
+ reveal(head(ok,'이 판결로 종전 판례가 변경되었습니다.','변경')+src(q)+`<h3>변경된 범위</h3><p>${esc(q.sc)}</p><p class="note">변경된 판례: ${esc(q.olds.join(', '))}</p>`)}
 function card(){const q=deck[p];if(done)return;$('flip').hidden=true;const m=Object.fromEntries(q.cs);
- reveal(`<h3 style="margin-top:0">${esc(q.l)}</h3>`+q.b.map(([t,c])=>`<p>${esc(t)} <span class="note">${law(c,m[c])}</span></p>`).join(''),`<button class="go" id="knew">알고 있었다</button><button class="sub" id="didnt">다시 볼 문제</button>`)}
+ reveal(`<h2>${esc(q.l)}</h2>`+q.b.map(([t,c])=>`<p>${esc(t)} <span class="note">${law(c,m[c])}</span></p>`).join(''),`<button class="go" id="knew">알고 있었다</button><button class="sub" id="didnt">다시 볼 문제</button>`)}
 function next(){p++;if(p<deck.length){show();$('meta').scrollIntoView({block:'nearest'})}else finish()}
 function finish(){act();for(const i of['pad','two','flip','ans','q','star'])$(i).hidden=true;const ok=log.reduce((a,b)=>a+b,0),bad=deck.filter((_,i)=>!log[i]);$('pos').textContent='';
  $('end').innerHTML=`<h2>${deck.length}문제 중 ${ok}개 ${mode==='card'?'알고 있음':'정답'}</h2>`+`<div class="act"><button class="go" id="again">새 문제 풀기</button>${bad.length?'<button class="sub" id="retry">이 문제만 다시</button>':''}</div>`+(bad.length?`<h3>${mode==='card'?'다시 볼':'틀린'} 문제</h3><ol>${bad.map(q=>`<li>${esc(q.q)}${q.t==='ox'?` <strong>정답 ${q.a?'O':'X'}</strong>`:''}</li>`).join('')}</ol>`:'');$('end').hidden=false;$('again').onclick=()=>start();if(bad.length)$('retry').onclick=()=>start(shuf(bad))}
