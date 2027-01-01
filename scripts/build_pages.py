@@ -605,7 +605,7 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         if old:
             out.append("> 참조판례 가운데 이후 변경된 판례가 있다: " + ", ".join(f"[[{x}]](→ [[{CHANGED_BY[x]}]])" for x in old))
     out += ["", "## 한 줄 요약", c["요약"], "", "---", "",
-            "## 판시사항", "", clean(d["판시사항"]), "",
+            "## 판시사항", "", clean(d["판시사항"]) or "(없음)", "",
             "## 판결요지", "", clean(d["판결요지"]) or "(없음)", "",
             "## 참조조문", "", clean(d["참조조문"], True) or "(없음)", "",
             f"**링크:** {link_list(arts)}" if arts else "**링크:** 없음", "",

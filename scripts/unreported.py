@@ -38,7 +38,7 @@ def load(f):
     t = f.read_text("utf-8")
     fm = dict(re.findall(r"^(\S+?): '?(.*?)'?$", t.split("---")[1], re.M))
     body, ns = sec(t, "판례내용"), nums(fm["사건번호"])
-    o = re.search(r"【주 *문】(.*?)【", body, re.S)
+    o = re.search(r"[【\[]주 *문[】\]](.*?)[【\[]이 *유", body, re.S) or re.search(r"【주 *문】(.*?)【", body, re.S)
     return dict(id=ns[0], nos=ns, seq=fm["판례일련번호"], name=fm["사건명"], date=fm["선고일자"], url=fm["출처"],
                 kind="결정" if re.match(r"\d+(?:마|그|모|스|으|카기|카담|카확)\d", ns[0]) else "판결",
                 en="대법원장" in body[-400:], issues=sec(t, "판시사항"), gist=sec(t, "판결요지"),
@@ -52,7 +52,7 @@ def concl(c):
     if "파기" in j:
         part = re.search(r"중 .{0,200}?파기|부분을? .{0,20}파기|나머지 상고|각 상고를? .{0,5}기각", j)
         return ("일부 " if part else "") + "파기" + ("환송" if "환송" in j else "이송" if "이송" in j else "자판")
-    return ap + "기각" if "기각" in j else ap + "각하" if "각하" in j else "이송" if "이송" in j else "미분류"
+    return ap + "기각" if "기각" in j else ap + "각하" if "각하" in j else "이송" if "이송" in j else "소송종료" if "종료" in j else "미분류"
 
 
 def sources():
@@ -71,7 +71,7 @@ def draft(no):
 
 def record(c):
     """build_pages.py가 쓰는 API 필드 이름으로 바꾼다(값은 그대로)."""
-    m = re.search(r"【원심(?:판결|결정)】\s*([^\n【]+)", c["body"])
+    m = re.search(r"[【\[]원심(?:판결|결정)[】\]]\s*([^\n【]+)", c["body"])
     return {"판례정보일련번호": c["seq"], "사건명": c["name"], "사건번호": ", ".join(c["nos"]), "법원명": "대법원",
             "선고일자": c["date"].replace("-", ""), "사건종류명": "민사", "판결유형": c["kind"],
             "판시사항": c["issues"], "판결요지": c["gist"], "참조조문": c["st_raw"], "참조판례": c["ref_raw"],
