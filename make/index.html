@@ -61,7 +61,7 @@ async function index(){if(idx&&idx.d===files)return idx;const t=await read('inde
  for(const l of t.split('\n')){let m;if(m=l.match(/^## (.*)/)){h=m[1];f=''}else if(m=l.match(/^### (.*)/))f=m[1];
   else if(h==='법리 목록'&&(m=l.match(/^- \[\[(.+?)\]\] — (.*?)(?: \(판례 \d+건\))?$/)))L.push({n:m[1],q:m[2],f});
   else if(h==='판례 변경 목록'&&(m=l.match(/^\| \[\[(.+?)\]\] \| \[\[(.+?)\]\] \| \[\[(.+?)\]\]/)))C[m[2]]={by:m[1],l:m[3]};
-  else if(f==='공보 미수록'&&(m=l.match(/^- \[\[(미수록_.+?)\]\]/)))U.push(m[1])}
+  else if(f==='공보 미수록'&&(m=l.match(/^- \[\[(미수록_.+?)\]\]/))&&m[1].slice(4,8)>='2004')U.push(m[1])}
  if(!L.length)throw new Halt('위키 목차의 형식이 달라 법리 목록을 읽지 못했습니다.');
  return idx={d:files,L,C,U}}
 async function unrep(X){if(X.un)return X.un;const o=[];for(const u of X.U){const t=await read(`공보/${u}.md`);for(const m of (t||'').matchAll(/^\| \d{4}-\d\d-\d\d \| \[\[(.+?)\]\] \| (.*)$/gm))o.push({c:m[1],x:m[2]})}return X.un=o}
