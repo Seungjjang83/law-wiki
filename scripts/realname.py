@@ -1,6 +1,6 @@
 """판결문에 비실명 처리되지 않은 개인 이름이 남아 있는지 추정한다(옛 판결에 있음). CLAUDE.md 5.3 참조.
   python scripts/realname.py 폴더      # 폴더 안 원자료(*.md) 가운데 걸리는 사건번호만 출력(이름은 출력하지 않음)
-걸린 판결은 raw/git에 넣지 않고 외부 API에도 보내지 않는다. 추정이므로 놓치는 것과 잘못 걸리는 것이 모두 있다."""
+걸린 판결은 raw/git에 넣지 않고, 이름을 바꾼 사본을 raw/git_anon에 넣는다. 외부 API에는 그 사본만 보낸다. 추정이므로 놓치는 것과 잘못 걸리는 것이 모두 있다."""
 import collections,re,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))

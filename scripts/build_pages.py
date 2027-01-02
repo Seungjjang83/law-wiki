@@ -677,6 +677,8 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         else:
             out.append("> 판시사항·참조조문·참조판례 원문만 옮겼다.")
         out.append(f"> 판결문 전문: {d['url']}")
+        if d.get("비식별"):
+            out.append("> 이 사본은 개인 이름을 A, B, C 등으로, 일부 지번을 '(지번 N 생략)'으로 바꾼 비식별본이다. 정확한 문구는 국가법령정보센터 원문으로 확인한다.")
         if d.get("옛판례"):
             out.append("> 오래된 판례다. 그 뒤의 판례 변경은 이 위키가 수집한 판결에서 확인된 것만 표시되고, 법령 개정은 반영되지 않으므로 지금도 유효한지 따로 확인한다.")
         old = [x for x in cites if x in CHANGED_BY]
@@ -977,7 +979,8 @@ def main():
                 stub_refs.setdefault(x["no"], {"cite": x, "by": []})["by"].append(
                     (iso(d["선고일자"]), no, k, x["changed"] and CHANGED_BY.get(x["no"]) == no))
         if no in UNREPORTED and no in old_changes.CHANGES:      # 변경된 판례가 참조판례에 없으면 판결문에서 날짜를 찾아 스텁을 만든다
-            for x in parse_cites(old_cites(d["판례내용"])):
+            body = re.sub(r"선고\s*,\s*(?=\d)", "선고 ", re.sub(r"[가-힣]*(?:고등|지방|고법|지법)[가-힣]*", "", d["판례내용"]))   # 하급심 표시를 지워야 법원명을 생략한 당원 판례를 대법원으로 읽는다
+            for x in parse_cites(old_cites(body)):
                 if x["no"] in old_changes.CHANGES[no][0] and x["no"] not in in_wiki and x["no"] not in stub_refs:
                     stub_refs[x["no"]] = {"cite": x, "by": [(iso(d["선고일자"]), no, "판결이유", True)]}
         if no != "2023다311160":

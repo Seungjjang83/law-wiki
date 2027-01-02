@@ -8,7 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw" / "git"
+ANON = ROOT / "raw" / "git_anon"      # 개인 이름이 남아 있던 옛 판결을 비식별 처리한 사본(이름 → A, B, C …)
 DRAFTS = ROOT / "drafts"
+
+
+def raw_files():
+    return [*RAW.glob("*.md"), *ANON.glob("*.md")]
 
 
 def sec(t, n):
@@ -87,7 +92,7 @@ def concl(c):
 def sources():
     """사건번호 -> 원자료. 같은 사건이 두 번 등록되어 있으면 일련번호가 큰 것을 쓴다."""
     out = {}
-    for f in sorted(RAW.glob("*.md"), key=lambda f: int(f.stem)):
+    for f in sorted(raw_files(), key=lambda f: int(f.stem)):
         c = load(f)
         out[c["id"]] = c
     return out
@@ -106,7 +111,7 @@ def record(c):
             "판시사항": c["issues"], "판결요지": c["gist"], "참조조문": c["st_raw"], "참조판례": c["ref_raw"],
             "판례내용": c["body"], "main": c["id"], "merged": c["nos"][1:], "seq": c["seq"],
             "src": c["file"].relative_to(ROOT).as_posix(), "원심": m[1].strip() if m else "",
-            "전원합의체": c["en"], "미수록": True, "옛판례": c["date"] < OLD, "url": c["url"]}
+            "전원합의체": c["en"], "미수록": True, "옛판례": c["date"] < OLD, "비식별": c["file"].parent == ANON, "url": c["url"]}
 
 
 def case(c):
