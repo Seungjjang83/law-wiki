@@ -13,6 +13,9 @@
 - **추가 범위(2027-01-01): 공보 민사 목록 밖의 판례.** 2016~2025년 선고 대법원 민사 판례 가운데 수집한 공보의 민사 목록에 없는 것도 판례 페이지로 둔다.
   - 원자료: 국가법령정보센터 판례를 옮겨 둔 공개 저장소 `legalize-kr/precedent-kr`의 파일을 그대로 복사한 `raw/git/{판례일련번호}.md`. 비공식 사본이므로 인용 전에 국가법령정보센터 전문을 확인한다.
   - 표시: frontmatter `공보: 미수록`(다른 판결의 참조판례 원문이 공보 권·면을 적은 경우는 그 표기), `작성상태`(미작성 | AI초안 | AI초안(확인필요)), `초안모델`.
+  - **2003년 이전 판례(2027-01-02)**: 수집한 판결이 인용한 2003년 이전 민사 판례도 같은 방법으로 넣는다(공보 자동 수집은 2004년 2월호까지만 소급하므로 겹치지 않는다). 페이지에 '공보 수집 범위 전 판례'로 표시하고, 지금도 유효한지 따로 확인하라는 경고를 단다. O/X 퀴즈 문제로는 쓰지 않는다.
+  - 옛 판결문에는 비실명 처리되지 않은 개인 이름이 남아 있는 것이 있다. `scripts/realname.py`에 걸리거나 사람이 확인한 판결은 `raw/git/`에 넣지 않고 외부 API에도 보내지 않으며 스텁으로 둔다.
+  - 이 판례들이 종전 판례를 변경한 기록은 `scripts/old_changes.py`에 판결문 문구를 읽고 적는다(5.2 적용).
   - 이 판례들은 아직 법리 페이지의 근거로 쓰지 않는다. 쓰려면 사람이 원문과 대조한 뒤 `data_*.py`의 `EXTEND`로 넣는다.
   - 공보 수록분이 언제나 우선한다. 나중에 `ISSUES`에 오르면 생성기가 자동으로 미수록에서 빼며, 그때부터 6.1 절차를 따른다.
 - **원자료 출처**: 국가법령정보 공동활용 Open API 판례 본문(`target=prec`).
@@ -29,7 +32,7 @@
 ├── CLAUDE.md                 ← 이 문서
 ├── templates/                ← 페이지 템플릿 (수정 시 이 문서와 함께 갱신)
 ├── docs/AUTOMATION.md        ← 예약 작업 실행 지침
-├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · build_quiz.py(퀴즈 생성) · build_rag.py(로컬 LLM용 검색 DB 생성) · legal_rag.py(검색·인용 검증·Ollama 질의) · build_viewer.py(열람용 HTML 생성)
+├── scripts/                  ← gazette_list.py(공보 목록) · fetch_prec.py(수집) · sort_raw.py(XML 자동 정리) · digest.py/full.py(읽기 보조) · build_pages.py(생성) · gazette_notes.py(공보 메모) · lint.py(점검) · build_site.py(웹사이트 데이터) · data_{호}.py(호별 LLM 정리) · unreported.py(공보 미수록 판례 읽기) · draft_llm.py(미수록 판례 AI 초안 작성) · draft_codex.py(같은 초안을 PC의 Codex CLI로 작성) · realname.py(실명 잔존 추정) · old_changes.py(옛 판례의 판례 변경 기록) · build_quiz.py(퀴즈 생성) · build_rag.py(로컬 LLM용 검색 DB 생성) · legal_rag.py(검색·인용 검증·Ollama 질의) · build_viewer.py(열람용 HTML 생성)
 ├── 판례 목록.base · 조문 목록.base  ← Obsidian 표 보기. frontmatter 항목 이름을 바꾸면 함께 고친다.
 ├── rag/                      ← build_rag.py 생성물(판례위키.db 등). 저장소에 올리지 않는다(.gitignore).
 ├── viewer/                   ← 위키 열람용 HTML. template.html이 화면 원본이고, 민사_판례공보_위키.html은 build_viewer.py 생성물(저장소에 올리지 않는다). 공개 주소는 https://seungjjang83.github.io/law-wiki/wiki/ 이고, `build_viewer.py --web {gh-pages 폴더}/wiki`로 만들어 gh-pages 브랜치에 올린다. 페이지 형식을 바꾸면 함께 고친다.
@@ -140,7 +143,7 @@ ISO 형식 `YYYY-MM-DD`.
 
 ### 6.1a 수집 — 공보 미수록 판례
 1. 원자료 파일을 `raw/git/`에 그대로 복사한다. 같은 사건이 두 번 등록되어 있으면 일련번호가 큰 것만 둔다.
-2. `python scripts/draft_llm.py`로 `drafts/`에 초안을 만든다(공개 판례만 외부 API로 보낸다). 숫자·조문·사건번호·근거 인용구·결론을 원문과 자동 대조하며, 사실관계의 오독은 걸러내지 못한다. ChatGPT 요금제의 GPT를 쓰려면 PC에서 `python scripts/draft_codex.py --year {연도}`를 실행한다(API 키 불필요).
+2. `python scripts/draft_llm.py`로 `drafts/`에 초안을 만든다(공개 판례만 외부 API로 보낸다). 숫자·조문·사건번호·근거 인용구·결론을 원문과 자동 대조하며, 사실관계의 오독은 걸러내지 못한다. ChatGPT 요금제의 GPT를 쓰려면 PC에서 `python scripts/draft_codex.py --year {연도}`를 실행한다(API 키 불필요). 2003년 이전 판례는 `--old --no-en`으로 전원합의체를 뺀 것만 외부 API로 쓰고, 전원합의체는 클로드가 쓴다.
 3. `python scripts/build_pages.py && python scripts/lint.py`. 초안이 없으면 원문 섹션만 있는 페이지가 된다.
 4. 초안을 고칠 때는 페이지가 아니라 `drafts/{사건번호}.json`을 고치고 다시 생성한다.
 

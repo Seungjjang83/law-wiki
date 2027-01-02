@@ -32,7 +32,8 @@ def notes(c):
     old=[o for o in old if c['no'] not in (o['b'] or '') and not any((d:=_rows('SELECT date FROM cases WHERE no=?',b)) and d[0]['date']<=c['date'] for b in (o['b'] or '').split(','))]
     if old: r.append('이 판결이 인용한 '+', '.join(f"{o['n']}(→ {o['b']})" for o in old[:4])+'이 뒤에 변경되었으므로 지금도 유효한지 확인할 것')
     if '파기' in (c['result'] or '') and '자판' not in c['result']: r.append('파기환송 사건(환송 후 결론은 이 자료에 없음)')
-    if c['draft']: r.append('판례공보 미수록')
+    if c['date']<'2004-01-01': r.append('2003년 이전 판례: 그 뒤의 판례 변경이나 법 개정으로 지금도 유효한지 확인할 것')
+    elif c['draft']: r.append('판례공보 미수록')
     return r
 WEIGHT={'판결요지':1.3,'판시사항':1.3,'AI 정리':1.05,'법리':1.0,'판결이유':1.0}
 def search(query,k=8,opinions=False,changed=False,since=''):
@@ -88,7 +89,7 @@ def check(text):
         ch=next((x for x in [*h,*s] if x['status'] in('변경됨','일부변경')),None)
         if D.get(n) and true and not D[n]&set(true): a=('날짜 불일치',f"문서 {', '.join(sorted(D[n]))} / 자료 {', '.join(true[:3])}"+(f" ({ch['status']}: {ch['changed_by']})" if ch else ''))
         elif ch: z=_rows('SELECT scope FROM changes WHERE old_no=? LIMIT 1',n);a=(ch['status'],f"{ch['changed_by']} 판결로 변경. 범위: {z[0]['scope'] if z else '판결문 확인'}")
-        elif h: a=('수록',h[0]['cite']+(' · 판례공보 미수록' if h[0]['draft'] else ''))
+        elif h: a=('수록',h[0]['cite']+(' · 2003년 이전 판례(지금도 유효한지 확인)' if h[0]['date']<'2004-01-01' else ' · 판례공보 미수록' if h[0]['draft'] else ''))
         elif s or r: a=('간접확인',f"{(s or r)[0]['court'] or '대법원'} {true[0] if true else ''} · 수록 판례가 인용한 판례(원문은 이 자료에 없음)")
         else: a=('미확인','자료에 없음. 수록 범위 밖이거나 잘못된 번호일 수 있으므로 원문 확인 필요')
         out.append(dict(no=n,status=a[0],detail=a[1]))

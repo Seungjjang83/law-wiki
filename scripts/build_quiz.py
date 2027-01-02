@@ -17,7 +17,7 @@ D=B.load();q=[];drop=collections.Counter()
 F=lambda dn:B.DOCTRINES[dn]['분야'] if dn in B.DOCTRINES else ''
 for no,d in D.items():
     if no in B.CHANGED_BY: drop['변경된 판례']+=1;continue
-    if no not in B.CASES: continue
+    if no not in B.CASES or d.get('옛판례'): continue   # 2003년 이전 판례는 그 뒤 변경·법 개정을 다 확인할 수 없어 문제로 내지 않는다
     c=B.CASES[no];im={x[0]:x for x in c['쟁점']};yo=B.split_items(d['판결요지'])
     raw=re.sub(r'<br\s*/?>','\n',d['판시사항'])
     items={}

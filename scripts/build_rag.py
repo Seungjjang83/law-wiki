@@ -82,7 +82,7 @@ def main():
             for w in nums(z[5]): C[w]=(f'{z[2]}-{int(z[3]):02}-{int(z[4]):02}',z[1])
         for w,(dt,ct) in C.items():
             if w!=no: q('INSERT INTO citations VALUES(?,?,?,?)',(cid,w,dt,ct))
-        for z in [z for z in re.split(r'\n\s*(?=\[\d+\])',iss) if z.strip()]: add(cid,name,'판시사항',z,head=name)
+        for z in [z for z in re.split(r'\n\s*(?=\[\d+\]|[가-하]\.\s)',iss) if z.strip()]: add(cid,name,'판시사항',z,head=name)
         for o,z in seg(gist,en):
             for w in cut(z): add(cid,name,'판결요지',w,o,head=name)
         k=re.search(r'[【\[]\s*이\s*유\s*[】\]]',body)
@@ -104,7 +104,7 @@ def main():
     for s in ('statutes(law,article)','statutes(case_id)','citations(cited_no)','citations(case_id)','case_numbers(no)','chunks(case_id)','doctrine_cases(title)','doctrine_cases(case_id)','changes(old_no)'): q(f"CREATE INDEX i_{re.sub(r'[^a-z_]','_',s)} ON {s}")
     import datetime
     I=sorted(map(int,B.ISSUES))
-    for k,v in dict(built=datetime.date.today().isoformat(),cases=nc,doctrines=nd,chunks=n,range=f"판례공보 제{I[0]}~{I[-1]}호 민사, 2016~2025년 선고 공보 미수록 대법원 민사").items(): q('INSERT INTO meta VALUES(?,?)',(k,str(v)))
+    for k,v in dict(built=datetime.date.today().isoformat(),cases=nc,doctrines=nd,chunks=n,range=f"판례공보 제{I[0]}~{I[-1]}호 민사, 2016~2025년 선고 공보 미수록 대법원 민사, 2003년 이전 선고 인용판례 일부").items(): q('INSERT INTO meta VALUES(?,?)',(k,str(v)))
     db.commit();q("INSERT INTO fts(fts) VALUES('optimize')");db.commit();q('VACUUM');db.close();tmp.replace(f)
     if J: J.close()
     shutil.copy(ROOT/'scripts'/'legal_rag.py',out)
